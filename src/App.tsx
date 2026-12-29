@@ -765,7 +765,7 @@ function HomeView({
             aria-pressed={item.id === game.id}
           >
             <span className={"ps5-app-art art-" + item.art}>
-              {item.artwork ? <img className={"ps5-art-image" + (item.artworkFit === "contain" ? " art-contain" : "")} src={item.artwork} alt="" loading="lazy" /> : <span className="ps5-logo-mark">{item.logo ?? item.title}</span>}
+              {item.artwork ? <img className={"ps5-art-image" + (item.artworkFit === "contain" ? " art-contain" : "")} src={item.artwork} alt="" loading="lazy" /> : <span className={"ps5-logo-mark ps5-logo-mark-" + item.id}><span>{item.logo ?? item.title}</span>{item.logoSubtitle && <small>{item.logoSubtitle}</small>}</span>}
             </span>
             <span className="ps5-app-label">{item.title}</span>
           </button>
