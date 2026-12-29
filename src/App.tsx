@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, Clock3, Compass, ExternalLink, Gamepad2, Globe, Grid2X2, Heart, Home,
@@ -276,7 +276,7 @@ function App() {
     setDialogMode("edit");
   };
 
-  const submitProfileDialog = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitProfileDialog = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setProfileError("");
     if (dialogMode === "unlock") {
@@ -537,7 +537,7 @@ function App() {
   return (
     <div
       className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark")}
-      style={{ "--accent": settings.accent, "--ui-scale": String(settings.uiScale) } as React.CSSProperties}
+      style={{ "--accent": settings.accent, "--ui-scale": String(settings.uiScale) } as CSSProperties}
     >
       <div className={"ambient ambient-a " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving" : "")} />
       <div className={"ambient ambient-b " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving-slow" : "")} />
@@ -650,7 +650,7 @@ function App() {
   );
 }
 
-function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: ReactNode; label: string }) {
   return <button className={"nav-button " + (active ? "active" : "")} onClick={onClick}>{icon}<span>{label}</span></button>;
 }
 
@@ -721,8 +721,8 @@ function GameDetails({ game, favorite, launches, onClose, onLaunch, onFavorite, 
 
 function ProfileDialog({ mode, form, setForm, error, onClose, onSubmit, clearPasscode, setClearPasscode }: {
   mode: Exclude<DialogMode, null>; form: { name: string; avatar: string; color: string; passcode: string };
-  setForm: React.Dispatch<React.SetStateAction<{ name: string; avatar: string; color: string; passcode: string }>>;
-  error: string; onClose: () => void; onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  setForm: Dispatch<SetStateAction<{ name: string; avatar: string; color: string; passcode: string }>>;
+  error: string; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   clearPasscode: boolean; setClearPasscode: (value: boolean) => void;
 }) {
   const unlock = mode === "unlock";
