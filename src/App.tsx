@@ -627,6 +627,7 @@ function App() {
                 game={selectedGame}
                 games={games}
                 activeProfile={activeProfile}
+                reducedMotion={settings.reducedMotion}
                 onSelect={setSelectedGameId}
                 onDetails={(id) => setDetailGameId(id)}
                 onLaunch={launchGame}
@@ -713,21 +714,43 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
 }
 
 function HomeView({
-  game, games: allGames, activeProfile, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
+  game, games: allGames, activeProfile, reducedMotion, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
 }: {
-  game: Game; games: Game[]; activeProfile: Profile; onSelect: (id: string) => void;
+  game: Game; games: Game[]; activeProfile: Profile; reducedMotion: boolean; onSelect: (id: string) => void;
   onDetails: (id: string) => void; onLaunch: (game: Game) => void; onFavorite: (id: string) => void;
   isFavorite: (id: string) => boolean; onLibrary: () => void;
 }) {
   const recent = activeProfile.recent.slice(0, 3).map((r) => allGames.find((g) => g.id === r.gameId)).filter((g): g is Game => Boolean(g));
   const launchCount = activeProfile.launches[game.id] ?? 0;
+  const previewFrames = game.previewGallery?.length
+    ? game.previewGallery
+    : game.previewImage
+      ? [game.previewImage]
+      : game.artwork
+        ? [game.artwork]
+        : [];
+  const [previewFrameIndex, setPreviewFrameIndex] = useState(0);
+
+  useEffect(() => {
+    setPreviewFrameIndex(0);
+  }, [game.id]);
+
+  useEffect(() => {
+    if (reducedMotion || previewFrames.length < 2) return;
+    const timer = window.setInterval(() => {
+      setPreviewFrameIndex((current) => (current + 1) % previewFrames.length);
+    }, 7600);
+    return () => window.clearInterval(timer);
+  }, [game.id, previewFrames.length, reducedMotion]);
+
+  const activePreview = previewFrames[previewFrameIndex] ?? previewFrames[0];
   return (
     <section className={"ps5-home-screen art-" + game.art}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
         {game.previewVideo ? (
           <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
-        ) : game.artwork ? (
-          <img className="ps5-wallpaper-image" src={game.artwork} alt="" />
+        ) : activePreview ? (
+          <img key={activePreview} className="ps5-wallpaper-image" src={activePreview} alt="" />
         ) : null}
       </div>
       <div className="ps5-wallpaper-shade" aria-hidden="true" />
@@ -742,7 +765,7 @@ function HomeView({
             aria-pressed={item.id === game.id}
           >
             <span className={"ps5-app-art art-" + item.art}>
-              {item.artwork ? <img className="ps5-art-image" src={item.artwork} alt="" loading="lazy" /> : <span className="ps5-logo-mark">{item.logo ?? item.title}</span>}
+              {item.artwork ? <img className={"ps5-art-image" + (item.artworkFit === "contain" ? " art-contain" : "")} src={item.artwork} alt="" loading="lazy" /> : <span className="ps5-logo-mark">{item.logo ?? item.title}</span>}
             </span>
             <span className="ps5-app-label">{item.title}</span>
           </button>
@@ -815,7 +838,7 @@ function GameCard({ game, favorite, recent, onFavorite, onDetails, onLaunch, com
   return (
     <article className={"library-card " + (compact ? "compact" : "")}>
       <button className={"library-art art-" + game.art} onClick={onDetails} aria-label={"Details for " + game.title}><span className="art-card-index">{game.category}</span>
-        {game.artwork && <img className="library-cover-image" src={game.artwork} alt="" loading="lazy" />}
+        {game.artwork && <img className={"library-cover-image" + (game.artworkFit === "contain" ? " art-contain" : "")} src={game.artwork} alt="" loading="lazy" />}
         <span className="art-card-title">{game.logo ?? game.title}</span>
         {game.logoSubtitle && <span className="art-card-subtitle">{game.logoSubtitle}</span>}</button>
       <div className="library-card-body"><div className="library-card-title"><div><strong>{game.title}</strong><span>{game.category} {recent && <i>· Recently opened</i>}</span></div><button className={"favorite-button " + (favorite ? "active" : "")} onClick={onFavorite} aria-label={favorite ? "Remove favourite" : "Add favourite"}><Heart size={17} fill={favorite ? "currentColor" : "none"} /></button></div><p>{game.description}</p><div className="library-card-actions"><button className="primary-button small-button" onClick={onLaunch} disabled={game.urlNeedsCheck}><Play size={13} fill="currentColor" /> {game.urlNeedsCheck ? "Check URL" : "Play"}</button><button className="card-details-button" onClick={onDetails}>Details <ChevronRight size={14} /></button></div>{!game.verified && <span className="unverified-note">{game.urlNeedsCheck ? "URL needs verification" : "Source details unverified"}</span>}</div>
@@ -831,12 +854,12 @@ function GameDetails({ game, favorite, launches, onClose, onLaunch, onFavorite, 
       <div className="detail-top"><button className="back-link" onClick={onClose}><ArrowLeft size={16} /> Back to console</button><span>GAME INFORMATION <i /> AIGW PLAY CATALOGUE</span></div>
       <div className={"detail-hero detail-" + game.art}>
         <div className={"detail-art art-" + game.art}><span className="detail-art-letters">{game.category}</span>
-          {game.artwork && <img className="detail-cover-image" src={game.artwork} alt="" />}
+          {game.artwork && <img className={"detail-cover-image" + (game.artworkFit === "contain" ? " art-contain" : "")} src={game.artwork} alt="" />}
           <span className="detail-art-name">{game.logo ?? game.title}</span>
           {game.logoSubtitle && <span className="detail-art-subtitle">{game.logoSubtitle}</span>}</div>
         <div className="detail-copy"><p className="eyebrow">{game.category.toUpperCase()} <span className="detail-divider">/</span> {game.verified ? "SOURCE DETAILS CHECKED" : game.urlNeedsCheck ? "ADDRESS NEEDS CHECKING" : "SOURCE UNVERIFIED"}</p><h1>{game.title}</h1><p className="detail-tagline">{game.tagline}</p><p className="detail-description">{game.description}</p><div className="detail-actions"><button className="primary-button" disabled={game.urlNeedsCheck} onClick={onLaunch}><Play size={16} fill="currentColor" /> {game.urlNeedsCheck ? "URL needs checking" : "Launch game"}</button><button className="glass-button" disabled={game.urlNeedsCheck} onClick={onOpenOriginal}><ExternalLink size={15} /> Open original site</button><button className={"hero-fav " + (favorite ? "favorited" : "")} onClick={onFavorite}><Heart size={18} fill={favorite ? "currentColor" : "none"} /></button></div><div className="detail-metrics"><div><span>OPENED</span><strong>{launches}</strong></div><div><span>CATALOGUE</span><strong>#{String(games.findIndex((g) => g.id === game.id) + 1).padStart(2, "0")}</strong></div><div><span>STATUS</span><strong>{game.verified ? "Checked" : "Unverified"}</strong></div></div></div>
       </div>
-      <div className="detail-information"><div><p className="eyebrow">HOW TO PLAY</p><h3>Controls</h3><p>{game.controls}</p></div><div><p className="eyebrow">COMPATIBILITY</p><h3>Requirements</h3><p>{game.requirements}</p></div><div><p className="eyebrow">SOURCE</p><h3>Original website</h3><p className="source-url">{game.url}</p>{!game.verified && <span className="unverified-note">We couldn't inspect this page, so its details are intentionally left unconfirmed.</span>}</div></div>
+      <div className="detail-information"><div><p className="eyebrow">HOW TO PLAY</p><h3>Controls</h3><p>{game.controls}</p></div><div><p className="eyebrow">COMPATIBILITY</p><h3>Requirements</h3><p>{game.requirements}</p></div><div><p className="eyebrow">SOURCE</p><h3>Original website</h3><p className="source-url">{game.url}</p>{game.artworkCredit && <span className="artwork-credit">Artwork source: {game.artworkCredit}</span>}{!game.verified && <span className="unverified-note">We couldn't verify this game's details, so its catalogue description remains cautious.</span>}</div></div>
     </div>
   );
 }
