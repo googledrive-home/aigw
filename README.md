@@ -28,7 +28,13 @@ All profiles and preferences stay in the current browser's local storage. AIGW P
 
 External sites control whether their pages can be embedded. AIGW PLAY does not bypass their frame policies. If an embedded game is blank, use **Open original** to launch the source website in a separate tab. A blank iframe cannot always be distinguished from a blocked page because browsers do not expose cross-origin frame errors to the parent page.
 
-A few supplied sources could not be inspected when the catalogue was created; those cards are clearly marked unverified. The Googoovolley URL is retained exactly as supplied but is not launchable until its host address is corrected.
+Some supplied entries do not publish a usable public screenshot or trailer, so those cards use the game's name treatment and a restrained interface background rather than unrelated imagery. Goo Goo Volley now links to its verified game page at https://googoovolley.getwimi.app/.
+
+## Game artwork and previews
+
+The library uses matching artwork or gameplay captures where a source or listing publishes them. Some selected-game backgrounds slowly pan across a still image; Midnight Grid rotates through a set of gameplay captures. Second Reef uses a creator-hosted looping film. These are not all live gameplay videos: titles without a verified public image or video keep a restrained name-led background instead of showing unrelated footage.
+
+External image sources used include the relevant game pages/listings from PromptShipped, BrowserGaming, AI8Games, VibeGamer and the 3D Web Games directory, plus creator-hosted artwork from Rann Out and Second Reef.
 
 ## GitHub Pages
 
