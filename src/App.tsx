@@ -40,7 +40,7 @@ const DEFAULT_SETTINGS: Settings = {
   accent: "#74d9ff",
   reducedMotion: false,
   animatedBackground: true,
-  interfaceSound: false,
+  interfaceSound: true,
   uiScale: 1
 };
 const AVATARS = ["◈", "✦", "◉", "◆", "✧", "⬡", "✺", "●"];
@@ -106,6 +106,45 @@ function App() {
   const [store, setStore] = useState<Store>(() => readStore());
   const activeProfile = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0] ?? makeGuest();
   const settings = activeProfile.settings ?? DEFAULT_SETTINGS;
+
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const playUiSound = (kind: "move" | "select" | "back" = "select") => {
+    if (!settings.interfaceSound) return;
+    try {
+      const AudioContextClass = window.AudioContext;
+      if (!AudioContextClass) return;
+      const context = audioContextRef.current ?? new AudioContextClass();
+      audioContextRef.current = context;
+      if (context.state === "suspended") void context.resume();
+      const now = context.currentTime;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const frequencies = kind === "back"
+        ? [440, 330]
+        : kind === "move"
+          ? [610, 760]
+          : [520, 790];
+      const duration = kind === "move" ? 0.052 : 0.082;
+      oscillator.type = kind === "back" ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(frequencies[0], now);
+      oscillator.frequency.exponentialRampToValueAtTime(frequencies[1], now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(kind === "move" ? 0.018 : 0.027, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.01);
+    } catch {
+      // Audio is an optional enhancement; unavailable audio never blocks navigation.
+    }
+  };
+  const captureUiClick = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const button = target.closest("button");
+    if (!button || button.disabled || button.closest(".game-launcher")) return;
+    playUiSound(button.dataset.sound === "back" ? "back" : "select");
+  };
   const [stage, setStage] = useState<"boot" | "profiles" | "console">("boot");
   const [view, setView] = useState<View>("home");
   const [selectedGameId, setSelectedGameId] = useState(games[0].id);
@@ -489,7 +528,7 @@ function App() {
 
   if (stage === "boot") {
     return (
-      <div className="boot-screen">
+      <div className="boot-screen" onClickCapture={captureUiClick}>
         <div className="boot-glow boot-glow-one" />
         <div className="boot-glow boot-glow-two" />
         <div className="boot-brand-mark"><span className="brand-symbol">A</span><span>AIGW<span className="brand-light">PLAY</span></span></div>
@@ -502,7 +541,7 @@ function App() {
 
   if (stage === "profiles") {
     return (
-      <div className="profile-screen">
+      <div className="profile-screen" onClickCapture={captureUiClick}>
         <div className="ambient ambient-a" /><div className="ambient ambient-b" />
         <div className="profile-top"><div className="brand-lockup"><span className="brand-symbol">A</span><span>AIGW<span className="brand-light">PLAY</span></span></div><span className="local-tag"><ShieldCheck size={13} /> LOCAL PROFILES</span></div>
         <div className="profile-content">
@@ -538,6 +577,7 @@ function App() {
     <div
       className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark") + (view === "home" ? " home-shell" : "")}
       style={{ "--accent": settings.accent, "--ui-scale": String(settings.uiScale) } as CSSProperties}
+      onClickCapture={captureUiClick}
     >
       <div className={"ambient ambient-a " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving" : "")} />
       <div className={"ambient ambient-b " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving-slow" : "")} />
@@ -604,7 +644,7 @@ function App() {
                   <div className="settings-panel">
                     {settingsSection === "Appearance" && <><h2>Appearance</h2><p className="muted">Make the console feel like yours.</p><div className="setting-row"><div><strong>Colour theme</strong><small>Choose a low-glare dark surface or a brighter light look.</small></div><div className="segmented"><button className={settings.theme === "dark" ? "active" : ""} onClick={() => saveSettings({ theme: "dark" })}><Moon size={15} /> Dark</button><button className={settings.theme === "light" ? "active" : ""} onClick={() => saveSettings({ theme: "light" })}><Sun size={15} /> Light</button></div></div><div className="setting-row"><div><strong>Accent colour</strong><small>Used for selection, focus and highlights.</small></div><div className="accent-palette">{ACCENTS.map((color) => <button key={color} className={settings.accent === color ? "selected" : ""} style={{ background: color }} onClick={() => saveSettings({ accent: color })} aria-label={"Set accent " + color}><Check size={13} /></button>)}</div></div><SettingToggle title="Animated background" description="Subtle ambient light movement behind the interface." checked={settings.animatedBackground} onChange={(v) => saveSettings({ animatedBackground: v })} /><SettingToggle title="Reduced motion" description="Reduce transitions and ambient movement." checked={settings.reducedMotion} onChange={(v) => saveSettings({ reducedMotion: v })} /></>}
                     {settingsSection === "Display" && <><h2>Display</h2><p className="muted">Screen and interface options.</p><div className="info-row"><span>Current display</span><strong>{window.screen.width} × {window.screen.height}</strong></div><div className="setting-row"><div><strong>Interface scale</strong><small>Adjust the size of console text and controls.</small></div><div className="scale-control"><input type="range" min="0.9" max="1.15" step="0.05" value={settings.uiScale} onChange={(e) => saveSettings({ uiScale: Number(e.target.value) })} /><span>{Math.round(settings.uiScale * 100)}%</span></div></div><div className="setting-row"><div><strong>Fullscreen</strong><small>Expand the console to fill your screen.</small></div><button className="secondary-button" onClick={() => { document.documentElement.requestFullscreen?.().catch(() => pushNotice("Fullscreen is not available.", "warning")); }}><Maximize2 size={15} /> Enter fullscreen</button></div><div className="info-row"><span>Rendering preference</span><strong>Browser managed</strong></div></>}
-                    {settingsSection === "Audio" && <><h2>Audio</h2><p className="muted">Console interface sound is generated locally. Game audio remains controlled by each game.</p><SettingToggle title="Interface sounds" description="Play a quiet synthesized click when using console controls." checked={settings.interfaceSound} onChange={(v) => saveSettings({ interfaceSound: v })} /><div className="info-row"><span>Game audio</span><strong>Controlled by the game</strong></div><div className="info-row"><span>Background music</span><strong>Off · no music assets included</strong></div></>}
+                    {settingsSection === "Audio" && <><h2>Audio</h2><p className="muted">Console interface sound is generated locally. Game audio remains controlled by each game.</p><SettingToggle title="Interface sounds" description="Original AIGW console tones for menu and selection actions." checked={settings.interfaceSound} onChange={(v) => saveSettings({ interfaceSound: v })} /><div className="info-row"><span>Game audio</span><strong>Controlled by the game</strong></div><div className="info-row"><span>Sound set</span><strong>Original AIGW tones · not copied from PlayStation</strong></div></>}
                     {settingsSection === "Controller" && <><h2>Controller</h2><p className="muted">Compatible gamepads are detected through the browser Gamepad API.</p><div className="controller-status"><span className={"controller-pulse " + (controllerConnected ? "connected" : "")} /><div><strong>{controllerConnected ? "Controller detected" : "No controller detected"}</strong><small>{controllerConnected ? "Input is available to the console. Game controls depend on the game." : "Connect a controller, then press a button or move a stick."}</small></div></div><div className="control-guide"><div><kbd>← →</kbd><span>Move between games</span></div><div><kbd>Enter</kbd><span>Open selected game</span></div><div><kbd>Esc</kbd><span>Open quick menu / go back</span></div><div><kbd>Start</kbd><span>Gamepad quick menu</span></div><div><kbd>A / Cross</kbd><span>Confirm · typical mapping</span></div><div><kbd>B / Circle</kbd><span>Back · typical mapping</span></div></div><p className="tiny-note">Controller button layouts vary by device. Embedded games receive input only if their own site supports it.</p></>}
                     {settingsSection === "User" && <><h2>User</h2><p className="muted">Local demo profile — not linked to a PlayStation Network account.</p><div className="user-setting-card"><span className="avatar-large" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><div><strong>{activeProfile.name}</strong><small>{activeProfile.passcode ? "Local passcode enabled" : "No local passcode"}</small></div></div><div className="setting-actions"><button className="secondary-button" onClick={() => startEditProfile(activeProfile)}><SlidersHorizontal size={15} /> Edit profile</button><button className="secondary-button" onClick={() => setStage("profiles")}><UserRound size={15} /> Switch profile</button><button className="secondary-button" onClick={startCreateProfile}><Plus size={15} /> Add profile</button></div><p className="tiny-note">Optional passcodes are stored as PBKDF2 verifiers using Web Crypto. They are not sent to any server.</p></>}
                     {settingsSection === "Storage" && <><h2>Storage</h2><p className="muted">This profile's console data is stored in this browser only.</p><div className="storage-stats"><div><strong>{activeProfile.favorites.length}</strong><span>FAVOURITES</span></div><div><strong>{activeProfile.recent.length}</strong><span>RECENT GAMES</span></div><div><strong>{Object.values(activeProfile.launches).reduce((a, b) => a + b, 0)}</strong><span>OPEN ATTEMPTS</span></div></div><div className="setting-row"><div><strong>Clear profile activity</strong><small>Remove favourites, recent games and local open counts.</small></div><button className="danger-button" onClick={() => setStorageConfirm(true)}><Trash2 size={15} /> Clear activity</button></div></>}
@@ -669,7 +709,13 @@ function HomeView({
   const launchCount = activeProfile.launches[game.id] ?? 0;
   return (
     <section className={"ps5-home-screen art-" + game.art}>
-      <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true" />
+      <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
+        {game.previewVideo ? (
+          <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
+        ) : game.artwork ? (
+          <img className="ps5-wallpaper-image" src={game.artwork} alt="" />
+        ) : null}
+      </div>
       <div className="ps5-wallpaper-shade" aria-hidden="true" />
       <div className="ps5-app-strip" aria-label="Games">
         {allGames.map((item) => (
@@ -681,7 +727,9 @@ function HomeView({
             aria-label={item.title + (item.id === game.id ? ", selected" : "")}
             aria-pressed={item.id === game.id}
           >
-            <span className={"ps5-app-art art-" + item.art}><span>{item.title.slice(0, 2).toUpperCase()}</span></span>
+            <span className={"ps5-app-art art-" + item.art}>
+              {item.artwork ? <img className="ps5-art-image" src={item.artwork} alt="" loading="lazy" /> : <span className="ps5-logo-mark">{item.logo ?? item.title}</span>}
+            </span>
             <span className="ps5-app-label">{item.title}</span>
           </button>
         ))}
@@ -699,7 +747,10 @@ function HomeView({
             <span className="ps5-meta-divider">|</span>
             <span>{game.verified ? "Ready to play" : game.urlNeedsCheck ? "Address needs checking" : "Source not verified"}</span>
           </div>
-          <h1>{game.title}</h1>
+          <h1 className={"ps5-game-wordmark ps5-logo-" + game.id}>
+            <span>{game.logo ?? game.title}</span>
+            {game.logoSubtitle && <small>{game.logoSubtitle}</small>}
+          </h1>
           <p className="ps5-game-tagline">{game.tagline}</p>
           <p className="ps5-game-description">{game.description}</p>
           <div className="ps5-game-actions">
@@ -749,7 +800,10 @@ function GameCard({ game, favorite, recent, onFavorite, onDetails, onLaunch, com
 }) {
   return (
     <article className={"library-card " + (compact ? "compact" : "")}>
-      <button className={"library-art art-" + game.art} onClick={onDetails} aria-label={"Details for " + game.title}><span className="art-card-index">{game.title.slice(0, 2).toUpperCase()}</span><span className="art-card-title">{game.title}</span><span className="art-card-lines" /></button>
+      <button className={"library-art art-" + game.art} onClick={onDetails} aria-label={"Details for " + game.title}><span className="art-card-index">{game.category}</span>
+        {game.artwork && <img className="library-cover-image" src={game.artwork} alt="" loading="lazy" />}
+        <span className="art-card-title">{game.logo ?? game.title}</span>
+        {game.logoSubtitle && <span className="art-card-subtitle">{game.logoSubtitle}</span>}</button>
       <div className="library-card-body"><div className="library-card-title"><div><strong>{game.title}</strong><span>{game.category} {recent && <i>· Recently opened</i>}</span></div><button className={"favorite-button " + (favorite ? "active" : "")} onClick={onFavorite} aria-label={favorite ? "Remove favourite" : "Add favourite"}><Heart size={17} fill={favorite ? "currentColor" : "none"} /></button></div><p>{game.description}</p><div className="library-card-actions"><button className="primary-button small-button" onClick={onLaunch} disabled={game.urlNeedsCheck}><Play size={13} fill="currentColor" /> {game.urlNeedsCheck ? "Check URL" : "Play"}</button><button className="card-details-button" onClick={onDetails}>Details <ChevronRight size={14} /></button></div>{!game.verified && <span className="unverified-note">{game.urlNeedsCheck ? "URL needs verification" : "Source details unverified"}</span>}</div>
     </article>
   );
@@ -762,7 +816,10 @@ function GameDetails({ game, favorite, launches, onClose, onLaunch, onFavorite, 
     <div className="detail-screen">
       <div className="detail-top"><button className="back-link" onClick={onClose}><ArrowLeft size={16} /> Back to console</button><span>GAME INFORMATION <i /> AIGW PLAY CATALOGUE</span></div>
       <div className={"detail-hero detail-" + game.art}>
-        <div className={"detail-art art-" + game.art}><span className="detail-art-letters">{game.title.slice(0, 2).toUpperCase()}</span><span className="detail-art-name">{game.title.toUpperCase()}</span><span className="art-orb" /></div>
+        <div className={"detail-art art-" + game.art}><span className="detail-art-letters">{game.category}</span>
+          {game.artwork && <img className="detail-cover-image" src={game.artwork} alt="" />}
+          <span className="detail-art-name">{game.logo ?? game.title}</span>
+          {game.logoSubtitle && <span className="detail-art-subtitle">{game.logoSubtitle}</span>}</div>
         <div className="detail-copy"><p className="eyebrow">{game.category.toUpperCase()} <span className="detail-divider">/</span> {game.verified ? "SOURCE DETAILS CHECKED" : game.urlNeedsCheck ? "ADDRESS NEEDS CHECKING" : "SOURCE UNVERIFIED"}</p><h1>{game.title}</h1><p className="detail-tagline">{game.tagline}</p><p className="detail-description">{game.description}</p><div className="detail-actions"><button className="primary-button" disabled={game.urlNeedsCheck} onClick={onLaunch}><Play size={16} fill="currentColor" /> {game.urlNeedsCheck ? "URL needs checking" : "Launch game"}</button><button className="glass-button" disabled={game.urlNeedsCheck} onClick={onOpenOriginal}><ExternalLink size={15} /> Open original site</button><button className={"hero-fav " + (favorite ? "favorited" : "")} onClick={onFavorite}><Heart size={18} fill={favorite ? "currentColor" : "none"} /></button></div><div className="detail-metrics"><div><span>OPENED</span><strong>{launches}</strong></div><div><span>CATALOGUE</span><strong>#{String(games.findIndex((g) => g.id === game.id) + 1).padStart(2, "0")}</strong></div><div><span>STATUS</span><strong>{game.verified ? "Checked" : "Unverified"}</strong></div></div></div>
       </div>
       <div className="detail-information"><div><p className="eyebrow">HOW TO PLAY</p><h3>Controls</h3><p>{game.controls}</p></div><div><p className="eyebrow">COMPATIBILITY</p><h3>Requirements</h3><p>{game.requirements}</p></div><div><p className="eyebrow">SOURCE</p><h3>Original website</h3><p className="source-url">{game.url}</p>{!game.verified && <span className="unverified-note">We couldn't inspect this page, so its details are intentionally left unconfirmed.</span>}</div></div>
