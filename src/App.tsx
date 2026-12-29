@@ -536,34 +536,38 @@ function App() {
 
   return (
     <div
-      className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark")}
+      className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark") + (view === "home" ? " home-shell" : "")}
       style={{ "--accent": settings.accent, "--ui-scale": String(settings.uiScale) } as CSSProperties}
     >
       <div className={"ambient ambient-a " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving" : "")} />
       <div className={"ambient ambient-b " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving-slow" : "")} />
       {!launcherGame && (
         <>
-          <header className="topbar">
-            <button className="brand-lockup" onClick={() => { setView("home"); setDetailGameId(null); }} aria-label="AIGW PLAY home"><span className="brand-symbol">A</span><span>AIGW<span className="brand-light">PLAY</span></span></button>
-            <nav className="main-nav" aria-label="Main navigation">
-              <NavButton active={view === "home"} onClick={() => setView("home")} icon={<Home size={16} />} label="Home" />
-              <NavButton active={view === "library"} onClick={() => setView("library")} icon={<Grid2X2 size={16} />} label="Games" />
-              <NavButton active={view === "media"} onClick={() => setView("media")} icon={<Waves size={16} />} label="Media" />
-              <NavButton active={view === "settings"} onClick={() => setView("settings")} icon={<SettingsIcon size={16} />} label="Settings" />
-            </nav>
-            <div className="top-actions">
-              <button className="icon-button top-action" title="Search games" onClick={() => { setView("library"); window.setTimeout(() => searchRef.current?.focus(), 80); }}><Search size={18} /></button>
+          <header className="topbar ps5-topbar">
+            <div className="ps5-system-left">
+              <button className="ps5-wordmark" onClick={() => { setView("home"); setDetailGameId(null); }} aria-label="AIGW PLAY home">
+                <span>AIGW</span><i>PLAY</i>
+              </button>
+              <nav className="ps5-tabs" aria-label="Home screens">
+                <button className={view === "home" || view === "library" ? "active" : ""} onClick={() => setView("home")}>Games</button>
+                <button className={view === "media" ? "active" : ""} onClick={() => setView("media")}>Media</button>
+              </nav>
+            </div>
+            <div className="top-actions ps5-system-actions">
+              <button className="icon-button top-action" title="Search games" aria-label="Search games" onClick={() => { setView("library"); window.setTimeout(() => searchRef.current?.focus(), 80); }}><Search size={18} /></button>
+              <button className="icon-button top-action" title="Settings" aria-label="Settings" onClick={() => { setView("settings"); setSettingsSection("Appearance"); }}><SettingsIcon size={18} /></button>
               <div className="menu-anchor">
-                <button className={"icon-button top-action " + (noticePanel ? "is-open" : "")} title="Notifications" onClick={() => { setNoticePanel((v) => !v); setProfileMenu(false); }}><Bell size={18} />{notices.length > 0 && <i className="notification-dot" />}</button>
-                {noticePanel && <div className="dropdown-panel notification-dropdown"><div className="dropdown-title">Notifications <span>{notices.length}</span></div>{notices.length === 0 ? <p className="dropdown-empty">You're all caught up.</p> : notices.map((n) => <div className="notice-row" key={n.id}><span className={"notice-dot " + n.kind} /><span>{n.message}</span><button className="mini-x" onClick={() => setNotices((old) => old.filter((x) => x.id !== n.id))}><X size={13} /></button></div>)}{notices.length > 0 && <button className="dropdown-link" onClick={() => setNotices([])}>Clear notifications</button>}</div>}
+                <button className={"icon-button top-action " + (noticePanel ? "is-open" : "")} title="Notifications" aria-label="Notifications" onClick={() => { setNoticePanel((v) => !v); setProfileMenu(false); }}><Bell size={18} />{notices.length > 0 && <i className="notification-dot" />}</button>
+                {noticePanel && <div className="dropdown-panel notification-dropdown"><div className="dropdown-title">Notifications <span>{notices.length}</span></div>{notices.length === 0 ? <p className="dropdown-empty">You're all caught up.</p> : notices.map((n) => <div className="notice-row" key={n.id}><span className={"notice-dot " + n.kind} /><span>{n.message}</span><button className="mini-x" aria-label="Dismiss notification" onClick={() => setNotices((old) => old.filter((x) => x.id !== n.id))}><X size={13} /></button></div>)}{notices.length > 0 && <button className="dropdown-link" onClick={() => setNotices([])}>Clear notifications</button>}</div>}
               </div>
               <div className="menu-anchor">
-                <button className="profile-trigger" onClick={() => { setProfileMenu((v) => !v); setNoticePanel(false); }}><span className="avatar-small" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><span className="profile-trigger-name">{activeProfile.name}</span><ChevronDown size={14} /></button>
+                <button className="profile-trigger ps5-profile-trigger" onClick={() => { setProfileMenu((v) => !v); setNoticePanel(false); }} aria-label="Profile menu"><span className="avatar-small" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><span className="profile-trigger-name">{activeProfile.name}</span><ChevronDown size={13} /></button>
                 {profileMenu && <div className="dropdown-panel profile-dropdown"><div className="dropdown-title">Local profiles</div>{store.profiles.map((p) => <button className="profile-switch-row" key={p.id} onClick={() => p.id === activeProfile.id ? setProfileMenu(false) : chooseProfile(p)}><span className="avatar-tiny" style={{ background: p.color }}>{p.avatar}</span><span>{p.name}</span>{p.id === activeProfile.id && <Check size={14} />}</button>)}<button className="dropdown-link" onClick={() => { setProfileMenu(false); setStage("profiles"); }}>Manage profiles <ArrowRight size={13} /></button></div>}
               </div>
+              <span className="ps5-clock" aria-label="Current time">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
             </div>
           </header>
-          <main className="main-content">
+          <main className={"main-content " + (view === "home" ? "main-content-home" : "")}>
             {view === "home" && (
               <HomeView
                 game={selectedGame}
@@ -610,7 +614,7 @@ function App() {
               </section>
             )}
           </main>
-          <footer className="console-footer"><span><span className="footer-key">←</span><span className="footer-key">→</span> Navigate</span><span><span className="footer-key">ENTER</span> Select</span><span><span className="footer-key">ESC</span> Quick menu</span><span className="footer-right">AIGW PLAY <i /> LOCAL CONSOLE</span></footer>
+          <footer className={"console-footer " + (view === "home" ? "console-footer-home" : "")}><span><span className="footer-key">←</span><span className="footer-key">→</span> Navigate</span><span><span className="footer-key">ENTER</span> Select</span><span><span className="footer-key">ESC</span> Quick menu</span><span className="footer-right">AIGW PLAY <i /> LOCAL CONSOLE</span></footer>
         </>
       )}
       {detailGame && !launcherGame && <GameDetails game={detailGame} favorite={isFavorite(detailGame.id)} launches={activeProfile.launches[detailGame.id] ?? 0} onClose={() => setDetailGameId(null)} onLaunch={() => launchGame(detailGame)} onFavorite={() => toggleFavorite(detailGame.id)} onOpenOriginal={() => openOriginal(detailGame)} />}
@@ -661,34 +665,81 @@ function HomeView({
   onDetails: (id: string) => void; onLaunch: (game: Game) => void; onFavorite: (id: string) => void;
   isFavorite: (id: string) => boolean; onLibrary: () => void;
 }) {
-  const recent = activeProfile.recent.slice(0, 4).map((r) => allGames.find((g) => g.id === r.gameId)).filter((g): g is Game => Boolean(g));
+  const recent = activeProfile.recent.slice(0, 3).map((r) => allGames.find((g) => g.id === r.gameId)).filter((g): g is Game => Boolean(g));
+  const launchCount = activeProfile.launches[game.id] ?? 0;
   return (
-    <section className="home-page">
-      <div className={"hero hero-" + game.art}>
-        <div className="hero-light" /><div className="hero-grid" />
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-line" /> FEATURED GAME <span className="hero-index">/ {String(allGames.findIndex((g) => g.id === game.id) + 1).padStart(2, "0")}</span></p>
-          <div className="hero-status"><span className={game.verified ? "status-dot verified" : "status-dot"} />{game.verified ? "SOURCE DETAILS CHECKED" : game.urlNeedsCheck ? "URL NEEDS CHECKING" : "SOURCE UNVERIFIED"}</div>
-          <h1>{game.title}</h1>
-          <p className="hero-tagline">{game.tagline}</p>
-          <p className="hero-description">{game.description}</p>
-          <div className="hero-buttons"><button className="primary-button" onClick={() => onLaunch(game)} disabled={game.urlNeedsCheck}><Play size={16} fill="currentColor" /> Play game</button><button className="glass-button" onClick={() => onDetails(game.id)}><Info size={16} /> Game details</button><button className={"hero-fav " + (isFavorite(game.id) ? "favorited" : "")} onClick={() => onFavorite(game.id)} aria-label="Toggle favourite"><Heart size={18} fill={isFavorite(game.id) ? "currentColor" : "none"} /></button></div>
-          <div className="hero-facts"><span><Gamepad2 size={14} /> {game.category}</span><span><ShieldCheck size={14} /> {game.verified ? "Details checked" : "Unverified source"}</span></div>
-        </div>
-        <div className="hero-art-wrap"><div className={"hero-art art-" + game.art}><span className="art-line line-one" /><span className="art-line line-two" /><span className="art-orb" /><span className="art-caption">{game.title.toUpperCase()}</span><span className="art-stamp">AIGW / PLAY</span></div><div className="hero-art-shadow" /></div>
-        <div className="hero-bottom-meta"><span>01 / YOUR GAME SPACE</span><span>SCROLL TO EXPLORE <ArrowRight size={12} /></span></div>
-      </div>
-      <div className="rail-heading"><div><p className="eyebrow">EXPLORE YOUR COLLECTION</p><h2>All games <span>{String(allGames.length).padStart(2, "0")}</span></h2></div><button className="text-button" onClick={onLibrary}>Open library <ArrowRight size={15} /></button></div>
-      <div className="game-rail" aria-label="Game carousel">
-        {allGames.map((item, index) => (
-          <button key={item.id} className={"rail-card " + (item.id === game.id ? "selected" : "")} onClick={() => onSelect(item.id)} onDoubleClick={() => onDetails(item.id)}>
-            <div className={"rail-art art-" + item.art}><span className="rail-art-index">{String(index + 1).padStart(2, "0")}</span><span className="rail-art-word">{item.title}</span><span className="rail-art-mark" /></div>
-            <div className="rail-card-meta"><strong>{item.title}</strong><span>{item.category}</span></div>
-            {item.id === game.id && <span className="rail-selected-line" />}
+    <section className={"ps5-home-screen art-" + game.art}>
+      <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true" />
+      <div className="ps5-wallpaper-shade" aria-hidden="true" />
+      <div className="ps5-app-strip" aria-label="Games">
+        {allGames.map((item) => (
+          <button
+            key={item.id}
+            className={"ps5-app-tile " + (item.id === game.id ? "selected" : "")}
+            onClick={() => onSelect(item.id)}
+            onDoubleClick={() => onDetails(item.id)}
+            aria-label={item.title + (item.id === game.id ? ", selected" : "")}
+            aria-pressed={item.id === game.id}
+          >
+            <span className={"ps5-app-art art-" + item.art}><span>{item.title.slice(0, 2).toUpperCase()}</span></span>
+            <span className="ps5-app-label">{item.title}</span>
           </button>
         ))}
+        <button className="ps5-app-tile ps5-library-tile" onClick={onLibrary} aria-label="Open game library">
+          <span className="ps5-library-icon"><Grid2X2 size={27} strokeWidth={1.7} /></span>
+          <span className="ps5-app-label">Game Library</span>
+        </button>
       </div>
-      {recent.length > 0 && <div className="recent-strip"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Recently opened</h2></div><div className="recent-pills">{recent.map((item) => <button key={item.id} onClick={() => onDetails(item.id)}><span className={"recent-mini-art art-" + item.art} /><span>{item.title}</span><ChevronRight size={14} /></button>)}</div></div>}
+
+      <div className="ps5-game-hub">
+        <div className="ps5-hub-copy">
+          <div className="ps5-hub-meta">
+            <span className="ps5-online-dot" />
+            <span>{game.category}</span>
+            <span className="ps5-meta-divider">|</span>
+            <span>{game.verified ? "Ready to play" : game.urlNeedsCheck ? "Address needs checking" : "Source not verified"}</span>
+          </div>
+          <h1>{game.title}</h1>
+          <p className="ps5-game-tagline">{game.tagline}</p>
+          <p className="ps5-game-description">{game.description}</p>
+          <div className="ps5-game-actions">
+            <button className="ps5-play-button" onClick={() => onLaunch(game)} disabled={game.urlNeedsCheck}>
+              <Play size={16} fill="currentColor" /> Play Game
+            </button>
+            <button className="ps5-more-button" onClick={() => onDetails(game.id)} aria-label={"More information about " + game.title} title="Game information">
+              <span>•••</span>
+            </button>
+            <button className={"ps5-favourite-button " + (isFavorite(game.id) ? "active" : "")} onClick={() => onFavorite(game.id)} aria-label={isFavorite(game.id) ? "Remove from favourites" : "Add to favourites"}>
+              <Heart size={17} fill={isFavorite(game.id) ? "currentColor" : "none"} />
+            </button>
+          </div>
+        </div>
+
+        <div className="ps5-activity-area">
+          <div className="ps5-activity-heading">
+            <span>Explore this game</span>
+            <button onClick={() => onDetails(game.id)}>Game hub <ChevronRight size={13} /></button>
+          </div>
+          <div className="ps5-activity-cards">
+            <button className="ps5-activity-card ps5-activity-feature" onClick={() => onDetails(game.id)}>
+              <span className="ps5-activity-kicker"><Info size={13} /> GAME INFORMATION</span>
+              <strong>{game.title}</strong>
+              <span className="ps5-activity-description">{game.controls}</span>
+            </button>
+            <button className="ps5-activity-card" onClick={() => recent[0] ? onDetails(recent[0].id) : onLibrary()}>
+              <span className="ps5-activity-kicker"><Clock3 size={13} /> RECENTLY PLAYED</span>
+              <strong>{recent[0]?.title ?? "Your next game"}</strong>
+              <span className="ps5-activity-description">{recent[0] ? "Return to a game you opened recently." : "Your recent games will appear here."}</span>
+            </button>
+            <button className="ps5-activity-card ps5-activity-stats" onClick={() => onDetails(game.id)}>
+              <span className="ps5-activity-kicker"><Gamepad2 size={13} /> YOUR ACTIVITY</span>
+              <strong>{launchCount} <small>launches</small></strong>
+              <span className="ps5-activity-description">{isFavorite(game.id) ? "In your favourites" : "Add this game to your favourites."}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="ps5-home-hint"><span>AIGW PLAY</span><span>← →  Switch game <i /> Enter  Select <i /> Esc  Control Centre</span></div>
     </section>
   );
 }
