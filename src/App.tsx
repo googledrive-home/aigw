@@ -393,12 +393,14 @@ function App() {
   };
 
   const selectNextHomeGame = (direction: number) => {
+    playUiSound("move");
     const currentIndex = Math.max(0, games.findIndex((g) => g.id === selectedGameId));
     const nextIndex = (currentIndex + direction + games.length) % games.length;
     setSelectedGameId(games[nextIndex].id);
   };
 
   const selectCurrent = () => {
+    playUiSound("select");
     if (quickMenu) {
       setQuickMenu(false);
       return;
@@ -416,6 +418,7 @@ function App() {
       const target = event.target as HTMLElement | null;
       const typing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT" || target?.isContentEditable;
       if (event.key === "Escape") {
+        playUiSound("back");
         if (dialogMode) {
           setDialogMode(null);
           setProfileError("");
@@ -439,6 +442,7 @@ function App() {
         if (view === "home") selectNextHomeGame(1);
       } else if (event.key === "ArrowDown" && view === "home") {
         event.preventDefault();
+        playUiSound("move");
         setView("library");
       } else if (event.key === "Enter" || event.key === " ") {
         if (view === "home") {
@@ -449,7 +453,7 @@ function App() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [stage, view, launcherGameId, detailGameId, quickMenu, dialogMode, profileMenu, selectedGameId]);
+  }, [stage, view, launcherGameId, detailGameId, quickMenu, dialogMode, profileMenu, selectedGameId, settings.interfaceSound]);
 
   useEffect(() => {
     if (!("getGamepads" in navigator)) return;
@@ -470,21 +474,28 @@ function App() {
         menu: Boolean(pad.buttons[9]?.pressed)
       };
       const previous = previousPad.current;
-      if (pressed.menu && !previous.menu) setQuickMenu((open) => !open);
+      if (pressed.menu && !previous.menu) {
+        playUiSound("select");
+        setQuickMenu((open) => !open);
+      }
       else if (quickMenu) {
-        if ((pressed.back && !previous.back) || (pressed.menu && !previous.menu)) setQuickMenu(false);
+        if ((pressed.back && !previous.back) || (pressed.menu && !previous.menu)) {
+          playUiSound("back");
+          setQuickMenu(false);
+        }
       } else if (pressed.back && !previous.back) {
+        playUiSound("back");
         if (detailGameId) setDetailGameId(null);
         else if (view !== "home") setView("home");
       } else if (pressed.left && !previous.left && view === "home") selectNextHomeGame(-1);
       else if (pressed.right && !previous.right && view === "home") selectNextHomeGame(1);
-      else if (pressed.down && !previous.down && view === "home") setView("library");
-      else if (pressed.up && !previous.up && view === "library") setView("home");
+      else if (pressed.down && !previous.down && view === "home") { playUiSound("move"); setView("library"); }
+      else if (pressed.up && !previous.up && view === "library") { playUiSound("move"); setView("home"); }
       else if (pressed.confirm && !previous.confirm) selectCurrent();
       previousPad.current = pressed;
     }, 150);
     return () => window.clearInterval(timer);
-  }, [stage, launcherGameId, dialogMode, quickMenu, detailGameId, view, selectedGameId]);
+  }, [stage, launcherGameId, dialogMode, quickMenu, detailGameId, view, selectedGameId, settings.interfaceSound]);
 
   const filteredGames = useMemo(() => {
     let result = games.filter((game) => {
