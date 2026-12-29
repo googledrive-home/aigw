@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type MouseEvent, type ReactNode, type SetStateAction } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, Clock3, Compass, ExternalLink, Gamepad2, Globe, Grid2X2, Heart, Home,
@@ -139,7 +139,7 @@ function App() {
       // Audio is an optional enhancement; unavailable audio never blocks navigation.
     }
   };
-  const captureUiClick = (event: React.MouseEvent<HTMLElement>) => {
+  const captureUiClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
     const button = target.closest("button");
     if (!button || button.disabled || button.closest(".game-launcher")) return;
