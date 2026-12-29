@@ -458,7 +458,7 @@ function App() {
       return game.category === category;
     });
     if (category === "Recently Played") {
-      result = result.sort((a, b) => (activeProfile.recent.findIndex((r) => r.gameId === a.id)) - (activeProfile.recent.findIndex((r) => r.gameId === b.id));
+      result = result.sort((a, b) => activeProfile.recent.findIndex((r) => r.gameId === a.id) - activeProfile.recent.findIndex((r) => r.gameId === b.id));
     } else if (sortMode === "A–Z") {
       result = result.sort((a, b) => a.title.localeCompare(b.title));
     } else if (sortMode === "Last opened") {
