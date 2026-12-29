@@ -745,7 +745,7 @@ function HomeView({
 
   const activePreview = previewFrames[previewFrameIndex] ?? previewFrames[0];
   return (
-    <section className={"ps5-home-screen art-" + game.art}>
+    <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "")}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
         {game.previewVideo ? (
           <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
