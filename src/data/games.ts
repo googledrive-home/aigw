@@ -113,6 +113,7 @@ export const games: Game[] = [
     artwork: "https://www.promptshipped.com/shots/dfda47e266a1.webp",
     previewImage: "https://www.promptshipped.com/shots/dfda47e266a1.webp",
     artworkCredit: "PromptShipped / Saltlight creator listing",
+    artworkFit: "contain",
     controls: "W raises the sail; S shortens it. Use the game’s on-screen controls for steering and broadside actions.",
     requirements: "Modern browser with WebGL 2. Headphones are recommended by the game’s title screen."
   },
