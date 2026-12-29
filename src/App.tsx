@@ -34,7 +34,8 @@ type Notice = { id: number; message: string; kind: "info" | "success" | "warning
 type DialogMode = "create" | "edit" | "unlock" | null;
 type View = "home" | "library" | "media" | "settings";
 
-const STORAGE_KEY = "aigw-play-console-v1";
+const STORAGE_KEY = "aigw-play-console-v2";
+const LEGACY_STORAGE_KEY = "aigw-play-console-v1";
 const DEFAULT_SETTINGS: Settings = {
   theme: "dark",
   accent: "#74d9ff",
@@ -62,7 +63,9 @@ function makeGuest(): Profile {
 
 function readStore(): Store {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const currentData = localStorage.getItem(STORAGE_KEY);
+    const migratingLegacy = !currentData;
+    const saved = currentData ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved) as Store;
       if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
@@ -72,7 +75,7 @@ function readStore(): Store {
           favorites: Array.isArray(p.favorites) ? p.favorites : [],
           recent: Array.isArray(p.recent) ? p.recent : [],
           launches: p.launches ?? {},
-          settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) }
+          settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}), ...(migratingLegacy ? { interfaceSound: true } : {}) }
         }));
         const activeId = profiles.some((p) => p.id === parsed.activeId) ? parsed.activeId : profiles[0].id;
         return { profiles, activeId };
