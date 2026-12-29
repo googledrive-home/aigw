@@ -15,6 +15,10 @@ export type Game = {
   artwork?: string;
   previewVideo?: string;
   previewPoster?: string;
+  previewImage?: string;
+  previewGallery?: string[];
+  artworkFit?: "cover" | "contain";
+  artworkCredit?: string;
 };
 
 export const games: Game[] = [
@@ -22,6 +26,9 @@ export const games: Game[] = [
     id: "sidecut",
     title: "Sidecut",
     logo: "SIDECUT",
+    artwork: "https://www.promptshipped.com/shots/3042d19e7427.webp",
+    artworkFit: "contain",
+    artworkCredit: "PromptShipped / Sidecut listing",
     tagline: "Find your line.",
     description: "A 3D snowboarding game set on mountain terrain, with lifts, rails and trees. The game listing describes WebGL 2 rendering and browser play.",
     category: "Sports",
@@ -34,6 +41,7 @@ export const games: Game[] = [
   {
     id: "claude-artifact",
     title: "Claude Artifact",
+    logo: "CLAUDE ARTIFACT",
     tagline: "An interactive creation.",
     description: "The supplied Claude Artifact address could not be inspected, so its actual title, genre and loading behaviour remain unverified.",
     category: "Other",
@@ -53,6 +61,9 @@ export const games: Game[] = [
     url: "https://ironclod.space.fast/",
     verified: true,
     art: "ember",
+    artwork: "https://www.promptshipped.com/shots/71553b7004a0.webp",
+    previewImage: "https://www.promptshipped.com/shots/71553b7004a0.webp",
+    artworkCredit: "PromptShipped / Ironclod listing",
     controls: "Keyboard and touch controls are available; see the game's own controls screen.",
     requirements: "A modern browser with WebGL support."
   },
@@ -75,18 +86,22 @@ export const games: Game[] = [
     id: "black-ice",
     title: "Black Ice",
     logo: "BLACK ICE",
-    tagline: "A cold start.",
-    description: "The supplied game page could not be inspected. Its title and original address are preserved without guessing at its genre or requirements.",
-    category: "Other",
+    tagline: "The aurora has a tail. Follow it.",
+    description: "A first-person winter exploration game in a snowy village beneath the northern lights. Follow a glowing aurora fox and discover the frozen lake, snowman, rink and other quiet activities.",
+    category: "Exploration",
     url: "https://flxrnc.github.io/black-ice/",
-    verified: false,
+    verified: true,
     art: "ice",
-    controls: "Not verified.",
-    requirements: "Not verified."
+    artwork: "https://browsergaming.com/_astro/black-ice.DmMkjiyG_Z1g6xcC.webp",
+    previewImage: "https://browsergaming.com/_astro/black-ice.DmMkjiyG_Z1g6xcC.webp",
+    artworkCredit: "BrowserGaming / Black Ice listing",
+    controls: "WASD or arrow keys to walk; Shift to move faster. Mouse interactions are used for the snow activities. E takes or puts down the shovel; X makes a snow angel.",
+    requirements: "Desktop browser with WebGL; keyboard, mouse and headphones are recommended."
   },
   {
     id: "saltlight",
     title: "Saltlight",
+    logo: "SALTLIGHT",
     tagline: "A new horizon.",
     description: "The supplied game page could not be inspected. Its title and original address are preserved without guessing at its gameplay.",
     category: "Other",
@@ -99,14 +114,18 @@ export const games: Game[] = [
   {
     id: "forest-walk",
     title: "Forest Walk",
+    logo: "FOREST WALK",
     tagline: "Take the quiet path.",
-    description: "The supplied page could not be inspected. Its original #oak anchor is preserved exactly so the link still points to the requested starting section.",
+    description: "A 3D forest exploration game with a loop trail, five landmarks, a campfire, a swimming pool and wildlife. The field journal tracks 18 discoveries, with some appearing only after dark.",
     category: "Exploration",
     url: "https://forest.showthrough.com/#oak",
-    verified: false,
+    verified: true,
     art: "forest",
-    controls: "Not verified.",
-    requirements: "Not verified."
+    artwork: "https://www.promptshipped.com/shots/3583d7f26e4d.webp",
+    previewImage: "https://www.promptshipped.com/shots/3583d7f26e4d.webp",
+    artworkCredit: "PromptShipped / Forest Walk listing",
+    controls: "WASD to walk, mouse to look, Shift to run. Use the on-screen field journal and interaction prompts.",
+    requirements: "Modern browser with WebGL; keyboard and mouse or touch."
   },
   {
     id: "firnline",
@@ -118,6 +137,9 @@ export const games: Game[] = [
     url: "https://iammonzurul.github.io/firnline/",
     verified: true,
     art: "firn",
+    artwork: "https://www.promptshipped.com/shots/e646bc38bfd9.webp",
+    previewImage: "https://www.promptshipped.com/shots/e646bc38bfd9.webp",
+    artworkCredit: "PromptShipped / Firnline listing",
     controls: "Follow the controls shown in the game. A keyboard is recommended for desktop play.",
     requirements: "Modern browser with WebGL support."
   },
@@ -130,6 +152,9 @@ export const games: Game[] = [
     url: "https://fiveflags.gg/",
     verified: true,
     art: "globe",
+    artwork: "https://ai8games.com/shots/five-flags-640.webp",
+    previewImage: "https://ai8games.com/shots/five-flags-640.webp",
+    artworkCredit: "AI8Games / Five Flags listing",
     controls: "Rotate and zoom the globe, enter a country, then submit your guess.",
     requirements: "A modern browser and an internet connection."
   },
@@ -137,6 +162,7 @@ export const games: Game[] = [
     id: "googoovolley",
     title: "Goo Goo Volley",
     logo: "GOO GOO VOLLEY",
+    logoSubtitle: "BEACH VOLLEY",
     tagline: "Squishy beach volleyball.",
     description: "A browser volleyball game with squishy 3D characters on a beach court. Its listing describes solo play against CPU opponents, private matches and two-player local play.",
     category: "Sports",
@@ -148,15 +174,21 @@ export const games: Game[] = [
   },
   {
     id: "yamabikoimi",
-    title: "Yamabikoimi",
-    tagline: "A saved place.",
-    description: "The supplied game page could not be inspected. Its original name and address are preserved; gameplay details are not guessed.",
-    category: "Other",
+    title: "Yamabiko",
+    logo: "YAMABIKO",
+    logoSubtitle: "CHAPTER ONE · THE LAST BUS",
+    tagline: "The last bus of the season.",
+    description: "A first-person mountain story about Haru, a sound editor in Tokyo, travelling by the last bus of the season to a mountain village connected to Haru's father. Explore, listen and fill a journal.",
+    category: "Exploration",
     url: "https://anmolmoses.com/yamabikoimi.app/",
-    verified: false,
+    verified: true,
     art: "rose",
-    controls: "Not verified.",
-    requirements: "Not verified."
+    artwork: "https://www.promptshipped.com/shots/34501c52ecd9.webp",
+    previewImage: "https://www.promptshipped.com/shots/34501c52ecd9.webp",
+    artworkFit: "cover",
+    artworkCredit: "PromptShipped / YAMABIKO listing",
+    controls: "WASD to walk, mouse to look, E to interact, 1–3 to answer prompts, Space to skip a shot and J for the journal.",
+    requirements: "Desktop browser with headphones; the initial load is about 105 MB."
   },
   {
     id: "second-reef",
@@ -169,6 +201,7 @@ export const games: Game[] = [
     verified: true,
     art: "ocean",
     artwork: "https://secondreef.surf/look/water.webp",
+    previewImage: "https://secondreef.surf/look/water.webp",
     previewPoster: "https://secondreef.surf/look/water.webp",
     previewVideo: "https://secondreef.surf/look/film.mp4",
     controls: "The page recommends turning your phone sideways for landscape play. In-game help is available from its menu.",
@@ -177,6 +210,7 @@ export const games: Game[] = [
   {
     id: "skyline",
     title: "Skyline",
+    logo: "SKYLINE",
     tagline: "Look beyond.",
     description: "The supplied game page could not be inspected. The original title and address are kept as supplied, with its genre and requirements marked unverified.",
     category: "Other",
@@ -196,6 +230,9 @@ export const games: Game[] = [
     url: "https://baron.by.dai.studio/",
     verified: true,
     art: "flight",
+    artwork: "https://raw.githubusercontent.com/greenrobotllc/3d-web-games-directory/main/games/baron/screenshots/baron-2026-11-30T03-48-53-956Z.jpg",
+    previewImage: "https://raw.githubusercontent.com/greenrobotllc/3d-web-games-directory/main/games/baron/screenshots/baron-2026-11-30T03-48-53-956Z.jpg",
+    artworkCredit: "3D Web Games directory / Baron cover",
     controls: "Keyboard: W/S pitch, A/D roll, Q/E rudder, 1–0 throttle, F/V flaps, Esc pause. Gamepad: left stick flies.",
     requirements: "WebGL 2 and a modern browser. Hardware acceleration may be needed."
   },
@@ -209,6 +246,16 @@ export const games: Game[] = [
     url: "https://mikenevermiss.github.io/midnight-grid/",
     verified: true,
     art: "neon",
+    artwork: "https://cdn.vibegamer.io/submissions/b3c7a394-ba4f-4e5f-a57c-e90763509feb-midnight-grid-cover.webp",
+    previewImage: "https://cdn.vibegamer.io/submissions/b75692bd-79a0-4889-98a9-a211ad9c0e19-midnight-grid-shot-1.jpg",
+    previewGallery: [
+      "https://cdn.vibegamer.io/submissions/b75692bd-79a0-4889-98a9-a211ad9c0e19-midnight-grid-shot-1.jpg",
+      "https://cdn.vibegamer.io/submissions/9346a862-68a3-4831-9a55-735f20f17f51-midnight-grid-shot-2.jpg",
+      "https://cdn.vibegamer.io/submissions/1ec1568a-0038-4e67-9c99-d6bdafbc8be0-midnight-grid-shot-3.jpg",
+      "https://cdn.vibegamer.io/submissions/47166307-65e0-4895-b75e-12d57b946b5a-midnight-grid-shot-4.jpg",
+      "https://cdn.vibegamer.io/submissions/c814d3a4-c153-4f0c-bd50-1dd958043bcb-midnight-grid-shot-5.jpg"
+    ],
+    artworkCredit: "VibeGamer / Midnight Grid screenshots",
     controls: "W/A/S/D drive and steer, Space handbrake, R radio, H horn, C look back, T change time, P pause.",
     requirements: "Desktop browser with WebGL; a keyboard is recommended."
   }
