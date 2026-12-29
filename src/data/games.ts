@@ -10,12 +10,18 @@ export type Game = {
   tagline: string;
   controls: string;
   requirements: string;
+  logo?: string;
+  logoSubtitle?: string;
+  artwork?: string;
+  previewVideo?: string;
+  previewPoster?: string;
 };
 
 export const games: Game[] = [
   {
     id: "sidecut",
     title: "Sidecut",
+    logo: "SIDECUT",
     tagline: "Find your line.",
     description: "A 3D snowboarding game set on mountain terrain, with lifts, rails and trees. The game listing describes WebGL 2 rendering and browser play.",
     category: "Sports",
@@ -40,6 +46,7 @@ export const games: Game[] = [
   {
     id: "ironclod",
     title: "Ironclod",
+    logo: "IRONCLOD",
     tagline: "Night Dirt Series.",
     description: "A 3D monster-truck racing game with selectable trucks, dirt tracks and nitro boosts. Its listing describes multiple tracks and difficulty settings.",
     category: "Racing",
@@ -51,19 +58,23 @@ export const games: Game[] = [
   },
   {
     id: "rannout",
-    title: "Rannout",
-    tagline: "Ready when you are.",
-    description: "This supplied game page could not be inspected. The original name and address are preserved; details will stay unverified until the source can be checked.",
-    category: "Other",
+    title: "Rann Out",
+    logo: "RANN OUT",
+    logoSubtitle: "THE RAKHDU GANG",
+    tagline: "The Rakhdu Gang.",
+    description: "A browser driving game set in the white salt desert of Kutch. The creator's page describes a story mode, a free run with 25 trucks, ramps and nitro, and a night party mode.",
+    category: "Racing",
     url: "https://rannout.chetangoti.com/play/",
-    verified: false,
+    verified: true,
     art: "mint",
-    controls: "Not verified.",
-    requirements: "Not verified."
+    artwork: "https://rannout.chetangoti.com/front/poster/lorry-wide.webp",
+    controls: "The game's page describes keyboard and phone play; use the in-game controls.",
+    requirements: "Modern browser with WebGL support."
   },
   {
     id: "black-ice",
     title: "Black Ice",
+    logo: "BLACK ICE",
     tagline: "A cold start.",
     description: "The supplied game page could not be inspected. Its title and original address are preserved without guessing at its genre or requirements.",
     category: "Other",
@@ -100,6 +111,7 @@ export const games: Game[] = [
   {
     id: "firnline",
     title: "Firnline",
+    logo: "FIRNLINE",
     tagline: "Summit to village.",
     description: "A downhill skiing game with one continuous run from a mountain summit to an alpine village, weaving through slalom gates on snowy slopes.",
     category: "Sports",
@@ -123,16 +135,16 @@ export const games: Game[] = [
   },
   {
     id: "googoovolley",
-    title: "Googoovolley",
-    tagline: "Address needs checking.",
-    description: "The supplied address ends in an incomplete-looking host name and could not be verified. The entry is kept in your catalogue, but launching is disabled until the correct URL is known.",
-    category: "Other",
-    url: "https://googoovolley.getw",
-    verified: false,
-    urlNeedsCheck: true,
+    title: "Goo Goo Volley",
+    logo: "GOO GOO VOLLEY",
+    tagline: "Squishy beach volleyball.",
+    description: "A browser volleyball game with squishy 3D characters on a beach court. Its listing describes solo play against CPU opponents, private matches and two-player local play.",
+    category: "Sports",
+    url: "https://googoovolley.getwimi.app/",
+    verified: true,
     art: "court",
-    controls: "Not available until the source address is verified.",
-    requirements: "Source URL needs verification."
+    controls: "The game listing describes arrow keys or A/D to move, and Up, W or Space to jump.",
+    requirements: "Modern browser with WebGL support."
   },
   {
     id: "yamabikoimi",
@@ -149,12 +161,16 @@ export const games: Game[] = [
   {
     id: "second-reef",
     title: "Second Reef",
+    logo: "SECOND REEF",
     tagline: "0.0 seconds in the barrel.",
     description: "A first-person surf game in the browser. Its page describes paddling out and riding waves at spots including Teahupoʻo, Uluwatu, Pipeline and Nazaré, with replay features.",
     category: "Sports",
     url: "https://secondreef.surf/",
     verified: true,
     art: "ocean",
+    artwork: "https://secondreef.surf/look/water.webp",
+    previewPoster: "https://secondreef.surf/look/water.webp",
+    previewVideo: "https://secondreef.surf/look/film.mp4",
     controls: "The page recommends turning your phone sideways for landscape play. In-game help is available from its menu.",
     requirements: "JavaScript-enabled browser; landscape orientation is recommended on phones."
   },
@@ -173,6 +189,7 @@ export const games: Game[] = [
   {
     id: "baron",
     title: "Baron",
+    logo: "BARON",
     tagline: "A biplane in every browser.",
     description: "A browser biplane flight game with free-flight, cross-country and skywriting modes. Its own page lists keyboard and gamepad controls and says WebGL 2 is required.",
     category: "Simulation",
@@ -185,6 +202,7 @@ export const games: Game[] = [
   {
     id: "midnight-grid",
     title: "Midnight Grid",
+    logo: "MIDNIGHT GRID",
     tagline: "The city is yours.",
     description: "An open-world city-driving game that runs in the browser, with procedural streets, traffic, a day–night cycle and an in-car radio.",
     category: "Racing",
