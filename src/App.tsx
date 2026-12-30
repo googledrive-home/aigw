@@ -753,6 +753,7 @@ function App() {
             <div className="top-actions ps5-system-actions">
               <button className="icon-button top-action" title="Search games" aria-label="Search games" onClick={() => { setView("library"); window.setTimeout(() => searchRef.current?.focus(), 80); }}><Search size={18} /></button>
               <button className="icon-button top-action" title="Settings" aria-label="Settings" onClick={() => { setView("settings"); setSettingsSection("Appearance"); }}><SettingsIcon size={18} /></button>
+              <button className="icon-button top-action" title="Open Control Centre" aria-label="Open Control Centre" onClick={() => setQuickMenu(true)}><Menu size={18} /></button>
               <div className="menu-anchor">
                 <button className={"icon-button top-action " + (noticePanel ? "is-open" : "")} title="Notifications" aria-label="Notifications" onClick={() => { setNoticePanel((v) => !v); setProfileMenu(false); }}><Bell size={18} />{notices.length > 0 && <i className="notification-dot" />}</button>
                 {noticePanel && <div className="dropdown-panel notification-dropdown"><div className="dropdown-title">Notifications <span>{notices.length}</span></div>{notices.length === 0 ? <p className="dropdown-empty">You're all caught up.</p> : notices.map((n) => <div className="notice-row" key={n.id}><span className={"notice-dot " + n.kind} /><span>{n.message}</span><button className="mini-x" aria-label="Dismiss notification" onClick={() => setNotices((old) => old.filter((x) => x.id !== n.id))}><X size={13} /></button></div>)}{notices.length > 0 && <button className="dropdown-link" onClick={() => setNotices([])}>Clear notifications</button>}</div>}
@@ -870,9 +871,9 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
 }
 
 function HomeView({
-  game, games: allGames, activeProfile, reducedMotion, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
+  game, games: allGames, activeProfile, reducedMotion, welcomeWidgets, welcomeLayout, controllerConnected, onControlCentre, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
 }: {
-  game: Game; games: Game[]; activeProfile: Profile; reducedMotion: boolean; onSelect: (id: string) => void;
+  game: Game; games: Game[]; activeProfile: Profile; reducedMotion: boolean; welcomeWidgets: string[]; welcomeLayout: "grid" | "row"; controllerConnected: boolean; onControlCentre: () => void; onSelect: (id: string) => void;
   onDetails: (id: string) => void; onLaunch: (game: Game) => void; onFavorite: (id: string) => void;
   isFavorite: (id: string) => boolean; onLibrary: () => void;
 }) {
@@ -959,27 +960,50 @@ function HomeView({
           </div>
         </div>
 
-        <div className="ps5-activity-area">
+        <div className={"ps5-activity-area welcome-hub " + (welcomeLayout === "grid" ? "welcome-hub-grid" : "")}>
           <div className="ps5-activity-heading">
-            <span>Explore this game</span>
-            <button onClick={() => onDetails(game.id)}>Game hub <ChevronRight size={13} /></button>
+            <span>Welcome Hub</span>
+            <button onClick={onControlCentre}><Menu size={13} /> Control Centre</button>
           </div>
           <div className="ps5-activity-cards">
-            <button className="ps5-activity-card ps5-activity-feature" onClick={() => onDetails(game.id)}>
-              <span className="ps5-activity-kicker"><Info size={13} /> GAME INFORMATION</span>
-              <strong>{game.title}</strong>
-              <span className="ps5-activity-description">{game.controls}</span>
-            </button>
-            <button className="ps5-activity-card" onClick={() => recent[0] ? onDetails(recent[0].id) : onLibrary()}>
-              <span className="ps5-activity-kicker"><Clock3 size={13} /> RECENTLY PLAYED</span>
-              <strong>{recent[0]?.title ?? "Your next game"}</strong>
-              <span className="ps5-activity-description">{recent[0] ? "Return to a game you opened recently." : "Your recent games will appear here."}</span>
-            </button>
-            <button className="ps5-activity-card ps5-activity-stats" onClick={() => onDetails(game.id)}>
-              <span className="ps5-activity-kicker"><Gamepad2 size={13} /> YOUR ACTIVITY</span>
-              <strong>{launchCount} <small>launches</small></strong>
-              <span className="ps5-activity-description">{isFavorite(game.id) ? "In your favourites" : "Add this game to your favourites."}</span>
-            </button>
+            {welcomeWidgets.includes("recent") && (
+              <button className="ps5-activity-card" onClick={() => recent[0] ? onDetails(recent[0].id) : onLibrary()}>
+                <span className="ps5-activity-kicker"><Clock3 size={13} /> RECENTLY PLAYED</span>
+                <strong>{recent[0]?.title ?? "Your next game"}</strong>
+                <span className="ps5-activity-description">{recent[0] ? "Open game details for your latest launch." : "Your recent games will appear here."}</span>
+              </button>
+            )}
+            {welcomeWidgets.includes("favourites") && (
+              <button className="ps5-activity-card" onClick={() => {
+                const favourite = allGames.find((entry) => activeProfile.favorites.includes(entry.id));
+                if (favourite) onDetails(favourite.id); else onLibrary();
+              }}>
+                <span className="ps5-activity-kicker"><Heart size={13} /> FAVOURITES</span>
+                <strong>{activeProfile.favorites.length ? activeProfile.favorites.length + " saved games" : "No favourites yet"}</strong>
+                <span className="ps5-activity-description">{activeProfile.favorites.length ? "Browse a saved game from this profile." : "Mark a game with the heart icon to save it."}</span>
+              </button>
+            )}
+            {welcomeWidgets.includes("collection") && (
+              <button className="ps5-activity-card" onClick={onLibrary}>
+                <span className="ps5-activity-kicker"><Library size={13} /> GAME COLLECTION</span>
+                <strong>{allGames.length} games</strong>
+                <span className="ps5-activity-description">Open the complete local catalogue and filters.</span>
+              </button>
+            )}
+            {welcomeWidgets.includes("activity") && (
+              <button className="ps5-activity-card ps5-activity-stats" onClick={() => onDetails(game.id)}>
+                <span className="ps5-activity-kicker"><Gamepad2 size={13} /> GAME ACTIVITY</span>
+                <strong>{launchCount} <small>launch attempts</small></strong>
+                <span className="ps5-activity-description">{isFavorite(game.id) ? "Selected game is in your favourites." : "Local launch attempts only, not game progress."}</span>
+              </button>
+            )}
+            {welcomeWidgets.includes("controller") && (
+              <button className="ps5-activity-card" onClick={onControlCentre}>
+                <span className="ps5-activity-kicker"><Gamepad2 size={13} /> CONTROLLER STATUS</span>
+                <strong>{controllerConnected ? "Controller connected" : "No controller detected"}</strong>
+                <span className="ps5-activity-description">Open the Control Centre for controller information.</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
