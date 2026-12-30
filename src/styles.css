@@ -1702,3 +1702,18 @@ button:disabled { opacity: .42; cursor: not-allowed; }
   .welcome-hub-grid .ps5-activity-cards { grid-template-columns: 1fr; }
   .quick-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Lower-cost presentation mode */
+.performance-mode .ambient { display: none !important; }
+.performance-mode .ps5-wallpaper-image,
+.performance-mode .ps5-wallpaper-video { animation: none !important; transform: none !important; }
+.performance-mode .ps5-topbar,
+.performance-mode .dropdown-panel,
+.performance-mode .quick-panel,
+.performance-mode .profile-modal,
+.performance-mode .ps5-activity-card { backdrop-filter: none !important; }
+.performance-mode .ps5-app-art,
+.performance-mode .ps5-activity-card,
+.performance-mode .library-card { transition: none !important; }
+.performance-mode .ps5-app-tile.selected .ps5-app-art { transform: none !important; }
