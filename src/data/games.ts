@@ -287,14 +287,14 @@ export const games: Game[] = [
     title: "Strada Passo Sera",
     logo: "STRADA",
     logoSubtitle: "PASSO SERA",
-    tagline: "Currently unavailable.",
-    description: "This catalogue entry is currently unavailable in AIGW PLAY.",
+    tagline: "A 24 km mountain drive to Punta Stella.",
+    description: "Drive from Lago di Sera to the lighthouse at Punta Stella in this browser-based 3D driving game. The original game opens in a new tab.",
     category: "Racing",
     url: "https://strada-passo-sera.lexn8.chatgpt.site/",
     verified: true,
     art: "neon",
-    controls: "Unavailable.",
-    requirements: "This entry is not enabled for play.",
+    controls: "W / Up: accelerate; S / Down: brake and reverse; A / D or Left / Right: steer; Space: handbrake; Esc: pause.",
+    requirements: "A modern desktop browser with WebGL 2 and graphics acceleration is recommended.",
     launchMethod: "external"
   }
 ];
