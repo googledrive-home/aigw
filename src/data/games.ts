@@ -19,6 +19,8 @@ export type Game = {
   previewGallery?: string[];
   artworkFit?: "cover" | "contain";
   artworkCredit?: string;
+  launchMethod?: "embedded" | "external";
+  newlyAdded?: boolean;
 };
 
 export const games: Game[] = [
@@ -265,5 +267,39 @@ export const games: Game[] = [
     artworkCredit: "VibeGamer / Midnight Grid screenshots",
     controls: "W/A/S/D drive and steer, Space handbrake, R radio, H horn, C look back, T change time, P pause.",
     requirements: "Desktop browser with WebGL; a keyboard is recommended."
+  }
+  ,
+  {
+    id: "strada-passo-sera",
+    title: "Strada Passo Sera",
+    logo: "STRADA",
+    logoSubtitle: "PASSO SERA",
+    tagline: "Source verification pending.",
+    description: "A provisional catalogue entry for the exact address supplied to AIGW PLAY. The supplied domain could not be accessed during verification, so the title, playable build, description, controls, artwork and embedding permissions remain unconfirmed. No alternative domain has been substituted.",
+    category: "Racing",
+    url: "https://stradapassosera.app/",
+    verified: false,
+    urlNeedsCheck: true,
+    art: "strada-pending",
+    controls: "Not verified. Controls will be added only after the exact source is confirmed.",
+    requirements: "Not verified. The supplied domain must be checked before launch is enabled.",
+    newlyAdded: true
+  },
+  {
+    id: "elderglen",
+    title: "Elderglen",
+    logo: "ELDERGLEN",
+    tagline: "A quiet place. Take your time.",
+    description: "A calm, stylised 3D browser exploration experience set in a procedural world of meadows, forests, rivers, lakes and mountains. Its project documentation describes nine marked locations, a day/night cycle, wildlife and ambient environments, a discovery journal, and generated ambient music.",
+    category: "Exploration",
+    url: "https://ponyfizz2.github.io/elderglen/",
+    verified: true,
+    launchMethod: "external",
+    newlyAdded: true,
+    art: "elderglen",
+    artwork: "https://ponyfizz2.github.io/elderglen/screenshot.jpg",
+    artworkCredit: "Elderglen official project README screenshot",
+    controls: "W/A/S/D or arrow keys to walk; click once and use the mouse to look; Shift to sprint; E to examine discoveries; J to open the journal; Escape to pause or open settings. Mobile touch controls are documented by the game.",
+    requirements: "Modern browser with WebGL support. Desktop keyboard and mouse or supported mobile touch controls. The game's sound begins after the first click or tap.",
   }
 ];
