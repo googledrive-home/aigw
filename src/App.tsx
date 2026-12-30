@@ -500,6 +500,8 @@ function App() {
           setDetailGameId(null);
         } else if (profileMenu) {
           setProfileMenu(false);
+        } else if (!typing && stage === "console") {
+          setQuickMenu(true);
         }
         return;
       }
@@ -553,8 +555,18 @@ function App() {
         lastDirection = "";
         return;
       }
-      if (stage !== "console" || launcherGameId || dialogMode) {
+      if (stage !== "console" || dialogMode) {
         previousPad.current = {};
+        return;
+      }
+      if (launcherGameId) {
+        const menuPressed = Boolean(pad.buttons[9]?.pressed);
+        if (menuPressed && !previousPad.current.menu) {
+          playUiSound("select");
+          setQuickMenu(true);
+        }
+        previousPad.current = { menu: menuPressed };
+        schedule();
         return;
       }
 
@@ -732,12 +744,12 @@ function App() {
 
   return (
     <div
-      className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark") + (view === "home" ? " home-shell" : "")}
+      className={"app-shell " + (settings.theme === "light" ? "theme-light" : "theme-dark") + (view === "home" ? " home-shell" : "") + (settings.performanceMode ? " performance-mode" : "")}
       style={{ "--accent": settings.accent, "--ui-scale": String(settings.uiScale) } as CSSProperties}
       onClickCapture={captureUiClick}
     >
-      <div className={"ambient ambient-a " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving" : "")} />
-      <div className={"ambient ambient-b " + (settings.animatedBackground && !settings.reducedMotion ? "ambient-moving-slow" : "")} />
+      <div className={"ambient ambient-a " + (settings.animatedBackground && !settings.reducedMotion && !settings.performanceMode ? "ambient-moving" : "")} />
+      <div className={"ambient ambient-b " + (settings.animatedBackground && !settings.reducedMotion && !settings.performanceMode ? "ambient-moving-slow" : "")} />
       {!launcherGame && (
         <>
           <header className="topbar ps5-topbar">
