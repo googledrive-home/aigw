@@ -849,11 +849,75 @@ function App() {
         <div className="quick-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickMenu(false); }}>
           <div className="quick-panel"><div className="quick-header"><div><p className="eyebrow">AIGW PLAY</p><h2>Control Centre</h2></div><button className="icon-button" onClick={() => setQuickMenu(false)}><X size={18} /></button></div>
             <div className="quick-now"><span className="avatar-small" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><div><strong>{activeProfile.name}</strong><small>{launcherGame ? "Currently playing · " + launcherGame.title : "Console home"}</small></div></div>
-            <button className="quick-action" onClick={() => { if (launcherGame) exitGame(); else setQuickMenu(false); }}><Home size={17} /><span>Return to dashboard</span><ChevronRight size={16} /></button>
-            <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Audio"); }}><Volume2 size={17} /><span>Audio settings</span><ChevronRight size={16} /></button>
-            <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Display"); }}><Monitor size={17} /><span>Display settings</span><ChevronRight size={16} /></button>
-            <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setView("settings"); setSettingsSection("Controller"); }}><Gamepad2 size={17} /><span>Controller information</span><ChevronRight size={16} /></button>
-            <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setView("library"); setCategory("Recently Played"); }}><Clock3 size={17} /><span>Recently played</span><ChevronRight size={16} /></button>
+            <div className="control-centre-section">
+              <p className="eyebrow">CONSOLE</p>
+              <div className="quick-action-grid">
+                <button className="quick-action" onClick={() => { if (launcherGame) exitGame(); else { setQuickMenu(false); setView("home"); } }}><Home size={17} /><span>Home dashboard</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setView("library"); setCategory("Recently Played"); }}><Clock3 size={17} /><span>Game activity</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Audio"); }}><Volume2 size={17} /><span>Audio</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Display"); }}><Monitor size={17} /><span>Display</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Controller"); }}><Gamepad2 size={17} /><span>Controller</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Welcome Hub"); }}><Home size={17} /><span>Welcome Hub</span><ChevronRight size={16} /></button>
+              </div>
+            </div>
+
+            <div className="control-centre-section">
+              <p className="eyebrow">GAME SWITCHER · RECENT GAMES</p>
+              <div className="quick-recent-list">
+                {activeProfile.recent.slice(0, 5).map((item) => {
+                  const recentGame = games.find((game) => game.id === item.gameId);
+                  if (!recentGame) return null;
+                  const isCurrent = launcherGame?.id === recentGame.id;
+                  return <button className="quick-recent-row" key={recentGame.id} onClick={() => {
+                    if (isCurrent) setQuickMenu(false);
+                    else { setQuickMenu(false); launchGame(recentGame); }
+                  }}>
+                    <span className={"quick-recent-art art-" + recentGame.art}>{recentGame.logo ?? recentGame.title}</span>
+                    <span className="quick-recent-copy"><strong>{recentGame.title}</strong><small>{isCurrent ? "Currently open · session retained" : item.method === "external" ? "Recently opened · external site" : "Recently opened · reopen game"}</small></span>
+                    {isCurrent ? <badge className="quick-current-tag">OPEN</badge> : <ChevronRight size={15} />}
+                  </button>;
+                })}
+                {activeProfile.recent.length === 0 && <p className="quick-empty">Games you open will appear here. Opening Control Centre keeps the current embedded frame mounted.</p>}
+              </div>
+            </div>
+
+            <div className="control-centre-section">
+              <p className="eyebrow">GAME ACTIVITY · THIS PROFILE</p>
+              <div className="quick-summary-grid">
+                <div><strong>{Object.values(activeProfile.launches).reduce((total, count) => total + count, 0)}</strong><span>LAUNCH ATTEMPTS</span></div>
+                <div><strong>{activeProfile.favorites.length}</strong><span>FAVOURITES</span></div>
+                <div><strong>{activeProfile.recent.length}</strong><span>RECENT GAMES</span></div>
+              </div>
+              <p className="quick-empty">These are locally tracked AIGW actions. No game scores, trophies or completion progress are inferred.</p>
+            </div>
+
+            <div className="control-centre-section">
+              <p className="eyebrow">NOTIFICATIONS <span className="quick-notice-count">{notices.length}</span></p>
+              {notices.length === 0 ? <p className="quick-empty">You're all caught up.</p> : <div className="quick-notification-list">{notices.map((notice) => <div className="quick-notification-row" key={notice.id}><span className={"notice-dot " + notice.kind} /><span>{notice.message}</span><button className="mini-x" aria-label="Dismiss notification" onClick={() => setNotices((old) => old.filter((item) => item.id !== notice.id))}><X size={13} /></button></div>)}</div>}
+              {notices.length > 0 && <button className="dropdown-link" onClick={() => setNotices([])}>Clear notifications</button>}
+            </div>
+
+            <div className="control-centre-section">
+              <p className="eyebrow">PROFILE</p>
+              <div className="quick-action-grid">
+                <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setStage("profiles"); }}><UserRound size={17} /><span>Switch profile</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); setProfileMenu(true); }}><SettingsIcon size={17} /><span>Profile menu</span><ChevronRight size={16} /></button>
+              </div>
+            </div>
+
+            <div className="control-centre-section">
+              <p className="eyebrow">POWER OPTIONS · BROWSER SESSION</p>
+              <div className="quick-action-grid">
+                <button className="quick-action" onClick={() => {
+                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); pushNotice("Local preferences saved in this browser.", "success"); }
+                  catch { pushNotice("Browser storage is unavailable. Preferences remain active for this tab.", "warning"); }
+                }}><Check size={17} /><span>Save preferences</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setStage("profiles"); }}><UserRound size={17} /><span>Return to profile selection</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { if (launcherGame) exitGame(); else setQuickMenu(false); }}><LogOut size={17} /><span>Close active game</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => window.location.reload()}><RotateCcwIcon /><span>Restart AIGW PLAY</span><ChevronRight size={16} /></button>
+              </div>
+              <p className="quick-empty">These controls affect only the AIGW PLAY browser session. They do not power down or restart your computer.</p>
+            </div>
             <div className="quick-footer"><button onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setStage("profiles"); }}><UserRound size={14} /> Switch profile</button><span>Esc to close</span></div>
           </div>
         </div>
