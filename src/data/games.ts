@@ -19,6 +19,7 @@ export type Game = {
   previewGallery?: string[];
   artworkFit?: "cover" | "contain";
   artworkCredit?: string;
+  launchMethod?: "embedded" | "external";
 };
 
 export const games: Game[] = [
@@ -286,14 +287,14 @@ export const games: Game[] = [
     title: "Strada Passo Sera",
     logo: "STRADA",
     logoSubtitle: "PASSO SERA",
-    tagline: "Source verification pending.",
-    description: "A provisional catalogue entry for the exact address supplied to AIGW PLAY. The supplied domain could not be accessed during verification, so the playable build, description, controls and embedding permissions remain unconfirmed. No alternative domain has been substituted.",
+    tagline: "Currently unavailable.",
+    description: "This catalogue entry is currently unavailable in AIGW PLAY.",
     category: "Racing",
-    url: "https://stradapassosera.app/",
+    url: "",
     verified: false,
     urlNeedsCheck: true,
     art: "neon",
-    controls: "Not verified. Controls will be added only after the exact source is confirmed.",
-    requirements: "Not verified. The supplied domain must be checked before launch is enabled."
+    controls: "Unavailable.",
+    requirements: "This entry is not enabled for play."
   }
 ];
