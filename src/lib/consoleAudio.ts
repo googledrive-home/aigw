@@ -118,14 +118,14 @@ export function playConsoleSound(kind: ConsoleSound): void {
 
 /** Starts or stops the optional generated ambience; call from a user action. */
 export function setConsoleAmbient(enabled: boolean): void {
+  const audio = ensureGraph();
+  if (!audio || !ambientGain) return;
   if (!enabled) {
     stopAmbientVoices();
     return;
   }
-
-  const audio = ensureGraph();
-  if (!audio || !ambientGain || ambientVoices.length > 0) return;
   if (audio.state === "suspended") void audio.resume().catch(() => undefined);
+  if (ambientVoices.length > 0) return;
 
   const now = audio.currentTime;
   const pad = [110, 164.81, 220];
