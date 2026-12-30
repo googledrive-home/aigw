@@ -287,17 +287,14 @@ export const games: Game[] = [
     title: "Strada Passo Sera",
     logo: "STRADA",
     logoSubtitle: "PASSO SERA",
-    tagline: "One road. Twenty-four kilometres.",
-    description: "A browser-based 3D mountain driving game by Leon Lin. Drive a continuous 24 km road from Lago di Sera to Punta Stella in three cars, with changing weather, Free Drive, Time Trial and Road Race modes.",
+    tagline: "Currently unavailable.",
+    description: "This catalogue entry is currently unavailable in AIGW PLAY.",
     category: "Racing",
-    url: "https://strada-passo-sera.lexn8.chatgpt.site/",
-    launchMethod: "external",
-    verified: true,
+    url: "",
+    verified: false,
+    urlNeedsCheck: true,
     art: "neon",
-    artwork: "https://raw.githubusercontent.com/Leonxlnx/Strada/main/media/Strada.png",
-    previewImage: "https://raw.githubusercontent.com/Leonxlnx/Strada/main/media/Strada.png",
-    artworkCredit: "Official STRADA project repository",
-    controls: "W or Up accelerates; S or Down brakes and reverses; A/D or Left/Right steers; Space uses the handbrake; C changes camera; Esc opens the menu; R recovers and repairs. Standard gamepad and touchscreen controls are also supported.",
-    requirements: "Current browser with WebGL 2, graphics acceleration and gzip decompression. The first launch downloads the landscape and compiles shaders. Landscape orientation is recommended on phones."
+    controls: "Unavailable.",
+    requirements: "This entry is not enabled for play."
   }
 ];
