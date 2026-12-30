@@ -290,7 +290,7 @@ export const games: Game[] = [
     tagline: "A 24 km mountain drive to Punta Stella.",
     description: "Drive from Lago di Sera to the lighthouse at Punta Stella in this browser-based 3D driving game. The original game opens in a new tab.",
     category: "Racing",
-    url: "https://strada-passo-sera.lexn8.chatgpt.site/",
+    url: "https://stradapassosera.app/",
     verified: true,
     art: "neon",
     controls: "W / Up: accelerate; S / Down: brake and reverse; A / D or Left / Right: steer; Space: handbrake; Esc: pause.",
