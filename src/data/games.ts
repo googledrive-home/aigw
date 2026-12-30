@@ -290,11 +290,11 @@ export const games: Game[] = [
     tagline: "Currently unavailable.",
     description: "This catalogue entry is currently unavailable in AIGW PLAY.",
     category: "Racing",
-    url: "",
-    verified: false,
-    urlNeedsCheck: true,
+    url: "https://strada-passo-sera.lexn8.chatgpt.site/",
+    verified: true,
     art: "neon",
     controls: "Unavailable.",
-    requirements: "This entry is not enabled for play."
+    requirements: "This entry is not enabled for play.",
+    launchMethod: "external"
   }
 ];
