@@ -24,6 +24,7 @@ type Settings = {
   performanceMode: boolean;
   welcomeWidgets: string[];
   welcomeLayout: "grid" | "row";
+  homeBackground: "dynamic" | "midnight" | "aurora" | "forest";
   uiScale: number;
 };
 type RecentGame = { gameId: string; at: number; method: "embedded" | "external" };
@@ -59,6 +60,7 @@ const DEFAULT_SETTINGS: Settings = {
   performanceMode: false,
   welcomeWidgets: ["recent", "favourites", "collection", "activity", "controller"],
   welcomeLayout: "row",
+  homeBackground: "dynamic",
   uiScale: 1
 };
 const AVATARS = ["◈", "✦", "◉", "◆", "✧", "⬡", "✺", "●"];
@@ -101,6 +103,7 @@ function readStore(): Store {
               ? p.settings.welcomeWidgets.filter((widget: string) => ["recent", "favourites", "collection", "activity", "controller"].includes(widget))
               : DEFAULT_SETTINGS.welcomeWidgets,
             welcomeLayout: (p.settings?.welcomeLayout === "grid" ? "grid" : "row") as Settings["welcomeLayout"],
+            homeBackground: (["dynamic", "midnight", "aurora", "forest"].includes(p.settings?.homeBackground ?? "") ? p.settings?.homeBackground : "dynamic") as Settings["homeBackground"],
             ...(migratingLegacy ? { interfaceSound: true } : {})
           }
         }));
@@ -260,6 +263,15 @@ function App() {
 
   const updateAudioLevel = (key: "masterVolume" | "interfaceVolume" | "ambientVolume", value: number) => {
     updateActive((p) => ({ ...p, settings: { ...p.settings, [key]: value } }));
+  };
+
+  const moveWelcomeWidget = (widget: string, direction: -1 | 1) => {
+    const order = [...settings.welcomeWidgets];
+    const index = order.indexOf(widget);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return;
+    [order[index], order[nextIndex]] = [order[nextIndex], order[index]];
+    saveSettings({ welcomeWidgets: order });
   };
 
   const isFavorite = (gameId: string) => activeProfile.favorites.includes(gameId);
@@ -787,6 +799,7 @@ function App() {
                 reducedMotion={settings.reducedMotion || settings.performanceMode}
                 welcomeWidgets={settings.welcomeWidgets}
                 welcomeLayout={settings.welcomeLayout}
+                homeBackground={settings.homeBackground}
                 controllerConnected={controllerConnected}
                 onControlCentre={() => setQuickMenu(true)}
                 onSelect={setSelectedGameId}
@@ -820,12 +833,14 @@ function App() {
                   <div className="settings-panel">
                     {settingsSection === "Appearance" && <><h2>Appearance</h2><p className="muted">Make the console feel like yours.</p><div className="setting-row"><div><strong>Colour theme</strong><small>Choose a low-glare dark surface or a brighter light look.</small></div><div className="segmented"><button className={settings.theme === "dark" ? "active" : ""} onClick={() => saveSettings({ theme: "dark" })}><Moon size={15} /> Dark</button><button className={settings.theme === "light" ? "active" : ""} onClick={() => saveSettings({ theme: "light" })}><Sun size={15} /> Light</button></div></div><div className="setting-row"><div><strong>Accent colour</strong><small>Used for selection, focus and highlights.</small></div><div className="accent-palette">{ACCENTS.map((color) => <button key={color} className={settings.accent === color ? "selected" : ""} style={{ background: color }} onClick={() => saveSettings({ accent: color })} aria-label={"Set accent " + color}><Check size={13} /></button>)}</div></div><SettingToggle title="Animated background" description="Subtle ambient light movement behind the interface." checked={settings.animatedBackground} onChange={(v) => saveSettings({ animatedBackground: v })} /><SettingToggle title="Reduced motion" description="Reduce transitions and ambient movement." checked={settings.reducedMotion} onChange={(v) => saveSettings({ reducedMotion: v })} /><SettingToggle title="Performance mode" description="Use static artwork and suppress nonessential visual effects." checked={settings.performanceMode} onChange={(v) => saveSettings({ performanceMode: v })} /></>}
                     {settingsSection === "Welcome Hub" && <><h2>Welcome Hub</h2><p className="muted">Choose which local dashboard widgets appear below your selected game. Preferences are saved with this profile.</p>
+                      <div className="setting-row"><div><strong>Dashboard background</strong><small>Use selected-game artwork or an original console backdrop.</small></div><select className="welcome-background-select" value={settings.homeBackground} onChange={(e) => saveSettings({ homeBackground: e.target.value as Settings["homeBackground"] })}><option value="dynamic">Selected game artwork</option><option value="midnight">Midnight</option><option value="aurora">Aurora</option><option value="forest">Forest</option></select></div>
                       <SettingToggle title="Recently played" description="Show the latest game opened from this profile." checked={settings.welcomeWidgets.includes("recent")} onChange={(v) => saveSettings({ welcomeWidgets: v ? [...settings.welcomeWidgets, "recent"] : settings.welcomeWidgets.filter((x) => x !== "recent") })} />
                       <SettingToggle title="Favourite games" description="Show a shortcut to a favourite from this profile." checked={settings.welcomeWidgets.includes("favourites")} onChange={(v) => saveSettings({ welcomeWidgets: v ? [...settings.welcomeWidgets, "favourites"] : settings.welcomeWidgets.filter((x) => x !== "favourites") })} />
                       <SettingToggle title="Game collection" description="Show the number of catalogue games." checked={settings.welcomeWidgets.includes("collection")} onChange={(v) => saveSettings({ welcomeWidgets: v ? [...settings.welcomeWidgets, "collection"] : settings.welcomeWidgets.filter((x) => x !== "collection") })} />
                       <SettingToggle title="Session activity" description="Show actual local launch attempts for the selected game." checked={settings.welcomeWidgets.includes("activity")} onChange={(v) => saveSettings({ welcomeWidgets: v ? [...settings.welcomeWidgets, "activity"] : settings.welcomeWidgets.filter((x) => x !== "activity") })} />
                       <SettingToggle title="Controller status" description="Show whether a browser gamepad is connected." checked={settings.welcomeWidgets.includes("controller")} onChange={(v) => saveSettings({ welcomeWidgets: v ? [...settings.welcomeWidgets, "controller"] : settings.welcomeWidgets.filter((x) => x !== "controller") })} />
                       <div className="setting-row"><div><strong>Widget arrangement</strong><small>Choose a compact row or a wider grid.</small></div><div className="segmented"><button className={settings.welcomeLayout === "row" ? "active" : ""} onClick={() => saveSettings({ welcomeLayout: "row" })}>Row</button><button className={settings.welcomeLayout === "grid" ? "active" : ""} onClick={() => saveSettings({ welcomeLayout: "grid" })}>Grid</button></div></div>
+                      <div className="welcome-order-list"><strong>Widget order</strong>{settings.welcomeWidgets.map((widget, index) => <div className="welcome-order-row" key={widget}><span>{widget === "recent" ? "Recently played" : widget === "favourites" ? "Favourite games" : widget === "collection" ? "Game collection" : widget === "activity" ? "Session activity" : "Controller status"}</span><div><button className="secondary-button" aria-label={"Move " + widget + " up"} disabled={index === 0} onClick={() => moveWelcomeWidget(widget, -1)}>↑</button><button className="secondary-button" aria-label={"Move " + widget + " down"} disabled={index === settings.welcomeWidgets.length - 1} onClick={() => moveWelcomeWidget(widget, 1)}>↓</button></div></div>)}</div>
                       <button className="secondary-button" onClick={() => saveSettings({ welcomeWidgets: [...DEFAULT_SETTINGS.welcomeWidgets], welcomeLayout: "row" })}><RotateCcwIcon /> Restore default widgets</button>
                     </>}
                     {settingsSection === "Display" && <><h2>Display</h2><p className="muted">Screen and interface options.</p><div className="info-row"><span>Current display</span><strong>{window.screen.width} × {window.screen.height}</strong></div><div className="setting-row"><div><strong>Interface scale</strong><small>Adjust the size of console text and controls.</small></div><div className="scale-control"><input type="range" min="0.9" max="1.15" step="0.05" value={settings.uiScale} onChange={(e) => saveSettings({ uiScale: Number(e.target.value) })} /><span>{Math.round(settings.uiScale * 100)}%</span></div></div><div className="setting-row"><div><strong>Fullscreen</strong><small>Expand the console to fill your screen.</small></div><button className="secondary-button" onClick={() => { document.documentElement.requestFullscreen?.().catch(() => pushNotice("Fullscreen is not available.", "warning")); }}><Maximize2 size={15} /> Enter fullscreen</button></div><div className="info-row"><span>Rendering preference</span><strong>Browser managed</strong></div></>}
@@ -948,9 +963,9 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
 }
 
 function HomeView({
-  game, games: allGames, activeProfile, reducedMotion, welcomeWidgets, welcomeLayout, controllerConnected, onControlCentre, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
+  game, games: allGames, activeProfile, reducedMotion, welcomeWidgets, welcomeLayout, homeBackground, controllerConnected, onControlCentre, onSelect, onDetails, onLaunch, onFavorite, isFavorite, onLibrary
 }: {
-  game: Game; games: Game[]; activeProfile: Profile; reducedMotion: boolean; welcomeWidgets: string[]; welcomeLayout: "grid" | "row"; controllerConnected: boolean; onControlCentre: () => void; onSelect: (id: string) => void;
+  game: Game; games: Game[]; activeProfile: Profile; reducedMotion: boolean; welcomeWidgets: string[]; welcomeLayout: "grid" | "row"; homeBackground: Settings["homeBackground"]; controllerConnected: boolean; onControlCentre: () => void; onSelect: (id: string) => void;
   onDetails: (id: string) => void; onLaunch: (game: Game) => void; onFavorite: (id: string) => void;
   isFavorite: (id: string) => boolean; onLibrary: () => void;
 }) {
@@ -979,7 +994,7 @@ function HomeView({
 
   const activePreview = previewFrames[previewFrameIndex] ?? previewFrames[0];
   return (
-    <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "")}>
+    <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "") + " home-background-" + homeBackground}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
         {game.previewVideo && !reducedMotion ? (
           <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
@@ -1044,14 +1059,14 @@ function HomeView({
           </div>
           <div className="ps5-activity-cards">
             {welcomeWidgets.includes("recent") && (
-              <button className="ps5-activity-card" onClick={() => recent[0] ? onDetails(recent[0].id) : onLibrary()}>
+              <button className="ps5-activity-card" style={{ order: welcomeWidgets.indexOf("recent") }} onClick={() => recent[0] ? onDetails(recent[0].id) : onLibrary()}>
                 <span className="ps5-activity-kicker"><Clock3 size={13} /> RECENTLY PLAYED</span>
                 <strong>{recent[0]?.title ?? "Your next game"}</strong>
                 <span className="ps5-activity-description">{recent[0] ? "Open game details for your latest launch." : "Your recent games will appear here."}</span>
               </button>
             )}
             {welcomeWidgets.includes("favourites") && (
-              <button className="ps5-activity-card" onClick={() => {
+              <button className="ps5-activity-card" style={{ order: welcomeWidgets.indexOf("favourites") }} onClick={() => {
                 const favourite = allGames.find((entry) => activeProfile.favorites.includes(entry.id));
                 if (favourite) onDetails(favourite.id); else onLibrary();
               }}>
@@ -1061,21 +1076,21 @@ function HomeView({
               </button>
             )}
             {welcomeWidgets.includes("collection") && (
-              <button className="ps5-activity-card" onClick={onLibrary}>
+              <button className="ps5-activity-card" style={{ order: welcomeWidgets.indexOf("collection") }} onClick={onLibrary}>
                 <span className="ps5-activity-kicker"><Library size={13} /> GAME COLLECTION</span>
                 <strong>{allGames.length} games</strong>
                 <span className="ps5-activity-description">Open the complete local catalogue and filters.</span>
               </button>
             )}
             {welcomeWidgets.includes("activity") && (
-              <button className="ps5-activity-card ps5-activity-stats" onClick={() => onDetails(game.id)}>
+              <button className="ps5-activity-card ps5-activity-stats" style={{ order: welcomeWidgets.indexOf("activity") }} onClick={() => onDetails(game.id)}>
                 <span className="ps5-activity-kicker"><Gamepad2 size={13} /> GAME ACTIVITY</span>
                 <strong>{launchCount} <small>launch attempts</small></strong>
                 <span className="ps5-activity-description">{isFavorite(game.id) ? "Selected game is in your favourites." : "Local launch attempts only, not game progress."}</span>
               </button>
             )}
             {welcomeWidgets.includes("controller") && (
-              <button className="ps5-activity-card" onClick={onControlCentre}>
+              <button className="ps5-activity-card" style={{ order: welcomeWidgets.indexOf("controller") }} onClick={onControlCentre}>
                 <span className="ps5-activity-kicker"><Gamepad2 size={13} /> CONTROLLER STATUS</span>
                 <strong>{controllerConnected ? "Controller connected" : "No controller detected"}</strong>
                 <span className="ps5-activity-description">Open the Control Centre for controller information.</span>
