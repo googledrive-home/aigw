@@ -120,7 +120,16 @@ function App() {
     if (!button || button.disabled || button.closest(".game-launcher")) return;
     playUiSound(button.dataset.sound === "back" ? "back" : "select");
   };
-  const [stage, setStage] = useState<"boot" | "profiles" | "console">("boot");
+  const [stage, setStage] = useState<"gate" | "boot" | "profiles" | "console">(() => {
+    try {
+      return sessionStorage.getItem("aigw-play-page-gate") === "passed" ? "boot" : "gate";
+    } catch {
+      return "gate";
+    }
+  });
+  const [gateValue, setGateValue] = useState("404");
+  const [gateEditing, setGateEditing] = useState(false);
+  const [gateError, setGateError] = useState("");
   const [view, setView] = useState<View>("home");
   const [selectedGameId, setSelectedGameId] = useState(games[0].id);
   const [detailGameId, setDetailGameId] = useState<string | null>(null);
@@ -149,6 +158,7 @@ function App() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [storageConfirm, setStorageConfirm] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const gateInputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLDivElement>(null);
   const previousPad = useRef<Record<string, boolean>>({});
 
@@ -157,9 +167,10 @@ function App() {
   const launcherGame = launcherGameId ? games.find((g) => g.id === launcherGameId) ?? null : null;
 
   useEffect(() => {
+    if (stage !== "boot") return;
     const timer = window.setTimeout(() => setStage("profiles"), 1150);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [stage]);
 
   useEffect(() => {
     try {
@@ -230,6 +241,17 @@ function App() {
     }
     setSelectedGameId(game.id);
     setDetailGameId(null);
+    if (game.launchMethod === "external") {
+      const opened = window.open(game.url, "_blank", "noopener,noreferrer");
+      recordOpen(game.id, "external");
+      pushNotice(
+        opened
+          ? "Strada has opened in a new tab. Its first launch may take a little while to load the landscape."
+          : "Your browser blocked the new tab. Allow pop-ups for AIGW PLAY, then select Play again.",
+        opened ? "success" : "warning"
+      );
+      return;
+    }
     setLauncherGameId(game.id);
     setLaunchPhase("loading");
     setFrameKey((v) => v + 1);
@@ -512,6 +534,108 @@ function App() {
     pushNotice("Settings reset for this profile.", "success");
   };
 
+  if (stage === "gate") {
+    const submitGate = (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (gateValue === "712") {
+        try {
+          sessionStorage.setItem("aigw-play-page-gate", "passed");
+        } catch {
+          // The gate remains available for this page session without storage.
+        }
+        setGateError("");
+        setGateEditing(false);
+        setStage("boot");
+        playConsoleSound("select", true);
+      } else {
+        setGateError("That page code was not recognised. Try again.");
+        setGateValue("");
+        gateInputRef.current?.focus();
+      }
+    };
+    const pressGateKey = (key: string) => {
+      setGateError("");
+      setGateValue((current) => {
+        if (key === "clear") return "";
+        if (key === "delete") return current.slice(0, -1);
+        return current.length >= 3 ? key : current + key;
+      });
+      gateInputRef.current?.focus();
+    };
+
+    return (
+      <div className="notfound-screen" onClickCapture={captureUiClick}>
+        <header className="notfound-header">
+          <div className="notfound-github-brand"><span className="notfound-mark">●</span><strong>GitHub</strong></div>
+          <span>GitHub Pages</span>
+        </header>
+        <main className="notfound-main">
+          <section className="notfound-message">
+            <button
+              type="button"
+              className="notfound-code"
+              aria-label="Edit the 404 page code"
+              onClick={() => {
+                setGateEditing(true);
+                setGateValue("404");
+                setGateError("");
+                window.setTimeout(() => gateInputRef.current?.select(), 0);
+              }}
+            >404</button>
+            <div className="notfound-copy">
+              <h1>There isn’t a GitHub Pages site here.</h1>
+              <p>If you’re trying to publish one, read the <a href="https://docs.github.com/pages" target="_blank" rel="noreferrer">GitHub Pages documentation</a> to learn how to set up your own site.</p>
+              <p>For root URLs (like <code>http://example.com/</code>) you must provide an <code>index.html</code> file.</p>
+            </div>
+          </section>
+          <div className="notfound-divider" />
+          <p className="notfound-footer-note">GitHub Pages · AIGW PLAY</p>
+        </main>
+        {gateEditing && (
+          <div className="gate-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGateEditing(false); }}>
+            <form className="gate-keypad-panel" onSubmit={submitGate}>
+              <div className="gate-panel-heading">
+                <div><span>PAGE RECOVERY</span><strong>Enter page code</strong></div>
+                <button type="button" aria-label="Close keypad" onClick={() => setGateEditing(false)}>×</button>
+              </div>
+              <label className="gate-code-label">
+                <span>404</span>
+                <input
+                  ref={gateInputRef}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={3}
+                  value={gateValue}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onChange={(event) => {
+                    setGateValue(event.target.value.replace(/\\D/g, "").slice(0, 3));
+                    setGateError("");
+                  }}
+                  aria-label="Three digit page code"
+                />
+              </label>
+              <div className="gate-keypad-grid">
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "delete"].map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={key === "clear" || key === "delete" ? "gate-key gate-key-utility" : "gate-key"}
+                    onClick={() => pressGateKey(key)}
+                    aria-label={key === "clear" ? "Clear code" : key === "delete" ? "Delete last digit" : "Enter " + key}
+                  >{key === "clear" ? "CLR" : key === "delete" ? "⌫" : key}</button>
+                ))}
+              </div>
+              <p className={"gate-error " + (gateError ? "visible" : "")} role="status">{gateError || "Enter the three-digit page code."}</p>
+              <button className="gate-submit" type="submit" disabled={gateValue.length !== 3}>Continue <span>→</span></button>
+              <p className="gate-disclaimer">This is a decorative page gate, not account or site security.</p>
+            </form>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (stage === "boot") {
     return (
       <div className="boot-screen" onClickCapture={captureUiClick}>
@@ -536,7 +660,7 @@ function App() {
           <p className="muted">Choose a user to continue. Your games, favourites and activity stay with this browser profile.</p>
           <div className="profile-grid">
             {store.profiles.map((profile) => (
-              <div className="profile-card" key={profile.id}>
+              <div className={"profile-card " + (profile.id === store.activeId ? "selected" : "")} key={profile.id}>
                 <button className="profile-choice" onClick={() => chooseProfile(profile)}>
                   <span className="avatar-large" style={{ background: profile.color }}>{profile.avatar}</span>
                   <strong>{profile.name}</strong>
