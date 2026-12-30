@@ -7,6 +7,8 @@ import {
   Sun, Trash2, UserRound, Volume2, VolumeX, Waves, X, Zap
 } from "lucide-react";
 import { games, type Game } from "./data/games";
+import SystemDiagnostics from "./components/SystemDiagnostics";
+import { configureConsoleAudio, playConsoleSound, setConsoleAmbient, suspendConsoleAudio } from "./lib/consoleAudio";
 
 type Theme = "dark" | "light";
 type Settings = {
@@ -15,6 +17,10 @@ type Settings = {
   reducedMotion: boolean;
   animatedBackground: boolean;
   interfaceSound: boolean;
+  masterVolume: number;
+  interfaceVolume: number;
+  ambientVolume: number;
+  ambientSound: boolean;
   uiScale: number;
 };
 type RecentGame = { gameId: string; at: number; method: "embedded" | "external" };
@@ -42,11 +48,15 @@ const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   animatedBackground: true,
   interfaceSound: true,
+  masterVolume: 0.72,
+  interfaceVolume: 0.34,
+  ambientVolume: 0.12,
+  ambientSound: false,
   uiScale: 1
 };
 const AVATARS = ["◈", "✦", "◉", "◆", "✧", "⬡", "✺", "●"];
 const ACCENTS = ["#74d9ff", "#a78bfa", "#72e2b0", "#f3bd74", "#f18cae", "#92a8ff"];
-const CATEGORIES = ["All Games", "Recently Played", "Favourites", "New Games", "Arcade", "Racing", "Exploration", "Simulation", "Strategy", "Sports", "Quiz", "Other"];
+const CATEGORIES = ["All Games", "Recently Played", "Favourites", "New Games", "Arcade", "Racing", "Adventure", "Exploration", "Simulation", "Strategy", "Sports", "Quiz", "Other"];
 
 function makeGuest(): Profile {
   return {
@@ -110,37 +120,8 @@ function App() {
   const activeProfile = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0] ?? makeGuest();
   const settings = activeProfile.settings ?? DEFAULT_SETTINGS;
 
-  const audioContextRef = useRef<AudioContext | null>(null);
   const playUiSound = (kind: "move" | "select" | "back" = "select") => {
-    if (!settings.interfaceSound) return;
-    try {
-      const AudioContextClass = window.AudioContext;
-      if (!AudioContextClass) return;
-      const context = audioContextRef.current ?? new AudioContextClass();
-      audioContextRef.current = context;
-      if (context.state === "suspended") void context.resume();
-      const now = context.currentTime;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const frequencies = kind === "back"
-        ? [440, 330]
-        : kind === "move"
-          ? [610, 760]
-          : [520, 790];
-      const duration = kind === "move" ? 0.052 : 0.082;
-      oscillator.type = kind === "back" ? "sine" : "triangle";
-      oscillator.frequency.setValueAtTime(frequencies[0], now);
-      oscillator.frequency.exponentialRampToValueAtTime(frequencies[1], now + duration);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(kind === "move" ? 0.018 : 0.027, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(now);
-      oscillator.stop(now + duration + 0.01);
-    } catch {
-      // Audio is an optional enhancement; unavailable audio never blocks navigation.
-    }
+    playConsoleSound(kind);
   };
   const captureUiClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
@@ -151,6 +132,7 @@ function App() {
   const [stage, setStage] = useState<"boot" | "profiles" | "console">("boot");
   const [view, setView] = useState<View>("home");
   const [selectedGameId, setSelectedGameId] = useState(games[0].id);
+  const [clock, setClock] = useState(() => new Date());
   const [detailGameId, setDetailGameId] = useState<string | null>(null);
   const [launcherGameId, setLauncherGameId] = useState<string | null>(null);
   const [launchPhase, setLaunchPhase] = useState<"loading" | "playing">("loading");
@@ -187,6 +169,28 @@ function App() {
   useEffect(() => {
     const timer = window.setTimeout(() => setStage("profiles"), 1150);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    configureConsoleAudio({
+      masterVolume: settings.masterVolume,
+      interfaceVolume: settings.interfaceVolume,
+      ambientVolume: settings.ambientVolume,
+      interfaceSound: settings.interfaceSound
+    });
+  }, [settings.masterVolume, settings.interfaceVolume, settings.ambientVolume, settings.interfaceSound]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") suspendConsoleAudio();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
   useEffect(() => {
@@ -257,6 +261,14 @@ function App() {
       return;
     }
     setSelectedGameId(game.id);
+    if (game.launchMethod === "external") {
+      setConsoleAmbient(false);
+      playConsoleSound("open");
+      openOriginal(game);
+      return;
+    }
+    setConsoleAmbient(false);
+    playConsoleSound("open");
     setDetailGameId(null);
     setLauncherGameId(game.id);
     setLaunchPhase("loading");
@@ -275,6 +287,8 @@ function App() {
   };
 
   const exitGame = () => {
+    setConsoleAmbient(settings.ambientSound);
+    playConsoleSound("close");
     setLauncherGameId(null);
     setLaunchPhase("loading");
     setQuickMenu(false);
@@ -282,6 +296,9 @@ function App() {
   };
 
   const enterProfile = (id: string) => {
+    const destination = store.profiles.find((profile) => profile.id === id);
+    setConsoleAmbient(Boolean(destination?.settings?.ambientSound));
+    playConsoleSound("profile");
     setStore((current) => ({ ...current, activeId: id }));
     setDialogMode(null);
     setPendingProfileId(null);
@@ -459,45 +476,117 @@ function App() {
   }, [stage, view, launcherGameId, detailGameId, quickMenu, dialogMode, profileMenu, selectedGameId, settings.interfaceSound]);
 
   useEffect(() => {
-    if (!("getGamepads" in navigator)) return;
-    const timer = window.setInterval(() => {
-      const pads = navigator.getGamepads();
-      const pad = Array.from(pads).find((item) => item !== null);
-      setControllerConnected(Boolean(pad));
-      if (!pad || stage !== "console" || launcherGameId || dialogMode) return;
-      const axisX = pad.axes[0] ?? 0;
-      const axisY = pad.axes[1] ?? 0;
-      const pressed: Record<string, boolean> = {
-        left: Boolean(pad.buttons[14]?.pressed) || axisX < -0.62,
-        right: Boolean(pad.buttons[15]?.pressed) || axisX > 0.62,
-        up: Boolean(pad.buttons[12]?.pressed) || axisY < -0.62,
-        down: Boolean(pad.buttons[13]?.pressed) || axisY > 0.62,
-        confirm: Boolean(pad.buttons[0]?.pressed),
-        back: Boolean(pad.buttons[1]?.pressed),
-        menu: Boolean(pad.buttons[9]?.pressed)
-      };
-      const previous = previousPad.current;
-      if (pressed.menu && !previous.menu) {
-        playUiSound("select");
-        setQuickMenu((open) => !open);
+    if (typeof navigator.getGamepads !== "function") return;
+
+    let frame = 0;
+    let loopActive = false;
+    let lastDirection = "";
+    let lastMoveAt = 0;
+    const repeatDelay = 205;
+    const deadzone = 0.34;
+
+    const schedule = () => {
+      if (loopActive || document.visibilityState !== "visible") return;
+      loopActive = true;
+      frame = window.requestAnimationFrame(poll);
+    };
+
+    const poll = (now: number) => {
+      loopActive = false;
+      if (document.visibilityState !== "visible") return;
+
+      const pad = Array.from(navigator.getGamepads()).find((item) => item?.connected);
+      const connected = Boolean(pad);
+      setControllerConnected((current) => current === connected ? current : connected);
+      if (!pad) {
+        previousPad.current = {};
+        lastDirection = "";
+        return;
       }
-      else if (quickMenu) {
-        if ((pressed.back && !previous.back) || (pressed.menu && !previous.menu)) {
+
+      if (stage === "console" && !launcherGameId && !dialogMode) {
+        const axisX = pad.axes[0] ?? 0;
+        const axisY = pad.axes[1] ?? 0;
+        const pressed: Record<string, boolean> = {
+          left: Boolean(pad.buttons[14]?.pressed) || axisX < -deadzone,
+          right: Boolean(pad.buttons[15]?.pressed) || axisX > deadzone,
+          up: Boolean(pad.buttons[12]?.pressed) || axisY < -deadzone,
+          down: Boolean(pad.buttons[13]?.pressed) || axisY > deadzone,
+          confirm: Boolean(pad.buttons[0]?.pressed),
+          back: Boolean(pad.buttons[1]?.pressed),
+          menu: Boolean(pad.buttons[9]?.pressed)
+        };
+        const previous = previousPad.current;
+
+        if (pressed.menu && !previous.menu) {
+          playUiSound("select");
+          setQuickMenu((open) => !open);
+        } else if (quickMenu) {
+          if (pressed.back && !previous.back) {
+            playUiSound("back");
+            setQuickMenu(false);
+          }
+        } else if (pressed.back && !previous.back) {
           playUiSound("back");
-          setQuickMenu(false);
+          if (detailGameId) setDetailGameId(null);
+          else if (view !== "home") setView("home");
         }
-      } else if (pressed.back && !previous.back) {
-        playUiSound("back");
-        if (detailGameId) setDetailGameId(null);
-        else if (view !== "home") setView("home");
-      } else if (pressed.left && !previous.left && view === "home") selectNextHomeGame(-1);
-      else if (pressed.right && !previous.right && view === "home") selectNextHomeGame(1);
-      else if (pressed.down && !previous.down && view === "home") { playUiSound("move"); setView("library"); }
-      else if (pressed.up && !previous.up && view === "library") { playUiSound("move"); setView("home"); }
-      else if (pressed.confirm && !previous.confirm) selectCurrent();
-      previousPad.current = pressed;
-    }, 150);
-    return () => window.clearInterval(timer);
+
+        const direction = pressed.left ? "left" : pressed.right ? "right" : pressed.up ? "up" : pressed.down ? "down" : "";
+        if (direction && (direction !== lastDirection || now - lastMoveAt >= repeatDelay)) {
+          lastDirection = direction;
+          lastMoveAt = now;
+          if (quickMenu) {
+            const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".quick-panel button:not(:disabled)"));
+            const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            const step = direction === "up" || direction === "left" ? -1 : 1;
+            const nextIndex = currentIndex < 0 ? 0 : Math.max(0, Math.min(buttons.length - 1, currentIndex + step));
+            buttons[nextIndex]?.focus();
+          } else if (direction === "left" && view === "home") selectNextHomeGame(-1);
+          else if (direction === "right" && view === "home") selectNextHomeGame(1);
+          else if (direction === "down" && view === "home") { playUiSound("move"); setView("library"); }
+          else if (direction === "up" && view === "library") { playUiSound("move"); setView("home"); }
+        } else if (!direction) {
+          lastDirection = "";
+          lastMoveAt = 0;
+        }
+
+        if (pressed.confirm && !previous.confirm) {
+          if (quickMenu) (document.activeElement as HTMLElement | null)?.click?.();
+          else selectCurrent();
+        }
+        previousPad.current = pressed;
+      }
+
+      schedule();
+    };
+
+    const onConnected = () => schedule();
+    const onDisconnected = () => {
+      previousPad.current = {};
+      schedule();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") schedule();
+      else {
+        window.cancelAnimationFrame(frame);
+        loopActive = false;
+        previousPad.current = {};
+      }
+    };
+
+    window.addEventListener("gamepadconnected", onConnected);
+    window.addEventListener("gamepaddisconnected", onDisconnected);
+    document.addEventListener("visibilitychange", onVisibility);
+    if (Array.from(navigator.getGamepads()).some((pad) => pad?.connected)) schedule();
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("gamepadconnected", onConnected);
+      window.removeEventListener("gamepaddisconnected", onDisconnected);
+      document.removeEventListener("visibilitychange", onVisibility);
+      loopActive = false;
+    };
   }, [stage, launcherGameId, dialogMode, quickMenu, detailGameId, view, selectedGameId, settings.interfaceSound]);
 
   const filteredGames = useMemo(() => {
@@ -506,7 +595,7 @@ function App() {
       if (!matchesSearch) return false;
       if (category === "Recently Played") return activeProfile.recent.some((r) => r.gameId === game.id);
       if (category === "Favourites") return activeProfile.favorites.includes(game.id);
-      if (category === "New Games") return ["sidecut", "ironclod", "firnline", "five-flags", "midnight-grid"].includes(game.id);
+      if (category === "New Games") return game.newlyAdded === true || ["sidecut", "ironclod", "firnline", "five-flags", "midnight-grid"].includes(game.id);
       if (category === "All Games") return true;
       return game.category === category;
     });
@@ -618,7 +707,7 @@ function App() {
                 <button className="profile-trigger ps5-profile-trigger" onClick={() => { setProfileMenu((v) => !v); setNoticePanel(false); }} aria-label="Profile menu"><span className="avatar-small" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><span className="profile-trigger-name">{activeProfile.name}</span><ChevronDown size={13} /></button>
                 {profileMenu && <div className="dropdown-panel profile-dropdown"><div className="dropdown-title">Local profiles</div>{store.profiles.map((p) => <button className="profile-switch-row" key={p.id} onClick={() => p.id === activeProfile.id ? setProfileMenu(false) : chooseProfile(p)}><span className="avatar-tiny" style={{ background: p.color }}>{p.avatar}</span><span>{p.name}</span>{p.id === activeProfile.id && <Check size={14} />}</button>)}<button className="dropdown-link" onClick={() => { setProfileMenu(false); setStage("profiles"); }}>Manage profiles <ArrowRight size={13} /></button></div>}
               </div>
-              <span className="ps5-clock" aria-label="Current time">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+              <span className="ps5-clock" aria-label="Current time">{clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
             </div>
           </header>
           <main className={"main-content " + (view === "home" ? "main-content-home" : "")}>
@@ -659,11 +748,11 @@ function App() {
                   <div className="settings-panel">
                     {settingsSection === "Appearance" && <><h2>Appearance</h2><p className="muted">Make the console feel like yours.</p><div className="setting-row"><div><strong>Colour theme</strong><small>Choose a low-glare dark surface or a brighter light look.</small></div><div className="segmented"><button className={settings.theme === "dark" ? "active" : ""} onClick={() => saveSettings({ theme: "dark" })}><Moon size={15} /> Dark</button><button className={settings.theme === "light" ? "active" : ""} onClick={() => saveSettings({ theme: "light" })}><Sun size={15} /> Light</button></div></div><div className="setting-row"><div><strong>Accent colour</strong><small>Used for selection, focus and highlights.</small></div><div className="accent-palette">{ACCENTS.map((color) => <button key={color} className={settings.accent === color ? "selected" : ""} style={{ background: color }} onClick={() => saveSettings({ accent: color })} aria-label={"Set accent " + color}><Check size={13} /></button>)}</div></div><SettingToggle title="Animated background" description="Subtle ambient light movement behind the interface." checked={settings.animatedBackground} onChange={(v) => saveSettings({ animatedBackground: v })} /><SettingToggle title="Reduced motion" description="Reduce transitions and ambient movement." checked={settings.reducedMotion} onChange={(v) => saveSettings({ reducedMotion: v })} /></>}
                     {settingsSection === "Display" && <><h2>Display</h2><p className="muted">Screen and interface options.</p><div className="info-row"><span>Current display</span><strong>{window.screen.width} × {window.screen.height}</strong></div><div className="setting-row"><div><strong>Interface scale</strong><small>Adjust the size of console text and controls.</small></div><div className="scale-control"><input type="range" min="0.9" max="1.15" step="0.05" value={settings.uiScale} onChange={(e) => saveSettings({ uiScale: Number(e.target.value) })} /><span>{Math.round(settings.uiScale * 100)}%</span></div></div><div className="setting-row"><div><strong>Fullscreen</strong><small>Expand the console to fill your screen.</small></div><button className="secondary-button" onClick={() => { document.documentElement.requestFullscreen?.().catch(() => pushNotice("Fullscreen is not available.", "warning")); }}><Maximize2 size={15} /> Enter fullscreen</button></div><div className="info-row"><span>Rendering preference</span><strong>Browser managed</strong></div></>}
-                    {settingsSection === "Audio" && <><h2>Audio</h2><p className="muted">Console interface sound is generated locally. Game audio remains controlled by each game.</p><SettingToggle title="Interface sounds" description="Original AIGW console tones for menu and selection actions." checked={settings.interfaceSound} onChange={(v) => saveSettings({ interfaceSound: v })} /><div className="info-row"><span>Game audio</span><strong>Controlled by the game</strong></div><div className="info-row"><span>Sound set</span><strong>Original AIGW tones · not copied from PlayStation</strong></div></>}
+                    {settingsSection === "Audio" && <><h2>Audio</h2><p className="muted">Original AIGW tones and an optional generated ambient pad. Audio is created only after an interaction. External game audio remains controlled by its own website.</p><SettingToggle title="Interface sounds" description="Navigation, selection, menu, notification, profile and confirmation cues." checked={settings.interfaceSound} onChange={(v) => saveSettings({ interfaceSound: v })} /><SettingToggle title="Ambient atmosphere" description="A quiet original synthesized home-screen ambience. It stops while an embedded game is open." checked={settings.ambientSound} onChange={(v) => { saveSettings({ ambientSound: v }); setConsoleAmbient(v); }} /><div className="audio-control-row"><label htmlFor="master-volume">Master volume</label><input id="master-volume" type="range" min="0" max="1" step="0.05" value={settings.masterVolume} onChange={(e) => saveSettings({ masterVolume: Number(e.target.value) })} /><strong>{Math.round(settings.masterVolume * 100)}%</strong></div><div className="audio-control-row"><label htmlFor="interface-volume">Interface volume</label><input id="interface-volume" type="range" min="0" max="1" step="0.05" value={settings.interfaceVolume} onChange={(e) => saveSettings({ interfaceVolume: Number(e.target.value) })} /><strong>{Math.round(settings.interfaceVolume * 100)}%</strong></div><div className="audio-control-row"><label htmlFor="ambient-volume">Ambient volume</label><input id="ambient-volume" type="range" min="0" max="1" step="0.05" value={settings.ambientVolume} onChange={(e) => saveSettings({ ambientVolume: Number(e.target.value) })} /><strong>{Math.round(settings.ambientVolume * 100)}%</strong></div><div className="setting-actions"><button className="secondary-button" onClick={() => playConsoleSound("notification")}><Volume2 size={15} /> Test sound</button><button className="secondary-button" onClick={() => setConsoleAmbient(settings.ambientSound)} disabled={!settings.ambientSound}><Waves size={15} /> Restart ambience</button></div><div className="info-row"><span>External game audio</span><strong>Controlled by the game's origin</strong></div></>}
                     {settingsSection === "Controller" && <><h2>Controller</h2><p className="muted">Compatible gamepads are detected through the browser Gamepad API.</p><div className="controller-status"><span className={"controller-pulse " + (controllerConnected ? "connected" : "")} /><div><strong>{controllerConnected ? "Controller detected" : "No controller detected"}</strong><small>{controllerConnected ? "Input is available to the console. Game controls depend on the game." : "Connect a controller, then press a button or move a stick."}</small></div></div><div className="control-guide"><div><kbd>← →</kbd><span>Move between games</span></div><div><kbd>Enter</kbd><span>Open selected game</span></div><div><kbd>Esc</kbd><span>Open quick menu / go back</span></div><div><kbd>Start</kbd><span>Gamepad quick menu</span></div><div><kbd>A / Cross</kbd><span>Confirm · typical mapping</span></div><div><kbd>B / Circle</kbd><span>Back · typical mapping</span></div></div><p className="tiny-note">Controller button layouts vary by device. Embedded games receive input only if their own site supports it.</p></>}
                     {settingsSection === "User" && <><h2>User</h2><p className="muted">Local demo profile — not linked to a PlayStation Network account.</p><div className="user-setting-card"><span className="avatar-large" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><div><strong>{activeProfile.name}</strong><small>{activeProfile.passcode ? "Local passcode enabled" : "No local passcode"}</small></div></div><div className="setting-actions"><button className="secondary-button" onClick={() => startEditProfile(activeProfile)}><SlidersHorizontal size={15} /> Edit profile</button><button className="secondary-button" onClick={() => setStage("profiles")}><UserRound size={15} /> Switch profile</button><button className="secondary-button" onClick={startCreateProfile}><Plus size={15} /> Add profile</button></div><p className="tiny-note">Optional passcodes are stored as PBKDF2 verifiers using Web Crypto. They are not sent to any server.</p></>}
                     {settingsSection === "Storage" && <><h2>Storage</h2><p className="muted">This profile's console data is stored in this browser only.</p><div className="storage-stats"><div><strong>{activeProfile.favorites.length}</strong><span>FAVOURITES</span></div><div><strong>{activeProfile.recent.length}</strong><span>RECENT GAMES</span></div><div><strong>{Object.values(activeProfile.launches).reduce((a, b) => a + b, 0)}</strong><span>OPEN ATTEMPTS</span></div></div><div className="setting-row"><div><strong>Clear profile activity</strong><small>Remove favourites, recent games and local open counts.</small></div><button className="danger-button" onClick={() => setStorageConfirm(true)}><Trash2 size={15} /> Clear activity</button></div></>}
-                    {settingsSection === "System" && <><h2>System</h2><p className="muted">AIGW PLAY is an independent browser-game launcher.</p><div className="info-row"><span>Application</span><strong>AIGW PLAY</strong></div><div className="info-row"><span>Version</span><strong>1.0.0</strong></div><div className="info-row"><span>Platform</span><strong>Browser · local-first</strong></div><div className="setting-row"><div><strong>Reset profile settings</strong><small>Restore the default theme, accent and interface preferences.</small></div><button className="secondary-button" onClick={resetProfileSettings}><SlidersHorizontal size={15} /> Reset settings</button></div><div className="setting-row"><div><strong>Restart interface</strong><small>Return to the opening profile selector.</small></div><button className="secondary-button" onClick={() => { setView("home"); setStage("profiles"); }}><RotateCcwIcon /> Restart</button></div></>}
+                    {settingsSection === "System" && <><h2>System</h2><p className="muted">AIGW PLAY is an independent browser-game launcher.</p><div className="info-row"><span>Application</span><strong>AIGW PLAY</strong></div><div className="info-row"><span>Version</span><strong>1.0.0</strong></div><div className="info-row"><span>Platform</span><strong>Browser · local-first</strong></div><div className="setting-row"><div><strong>Reset profile settings</strong><small>Restore the default theme, accent and interface preferences.</small></div><button className="secondary-button" onClick={resetProfileSettings}><SlidersHorizontal size={15} /> Reset settings</button></div><div className="setting-row"><div><strong>Restart interface</strong><small>Return to the opening profile selector.</small></div><button className="secondary-button" onClick={() => { setView("home"); setStage("profiles"); }}><RotateCcwIcon /> Restart</button></div><SystemDiagnostics /></>}
                   </div>
                 </div>
               </section>
@@ -679,10 +768,10 @@ function App() {
             <div className="playing-screen">
               <header className="playing-topbar"><button className="playing-back" onClick={() => setQuickMenu(true)}><ArrowLeft size={16} /> Console menu</button><div className="playing-title"><span className="live-dot" /> {launcherGame.title}</div><div className="playing-actions"><button className="icon-button" onClick={requestFullscreen} title="Fullscreen"><Maximize2 size={17} /></button><button className="secondary-button compact-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></header>
               <div className="game-frame-wrap">
-                <iframe key={frameKey} className="game-frame" src={launcherGame.url} title={launcherGame.title + " game"} allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => setFrameLoaded(true)} />
+                <iframe key={frameKey} className="game-frame" src={launcherGame.url} title={launcherGame.title + " game"} allow="autoplay; fullscreen; pointer-lock" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => setFrameLoaded(true)} />
                 {frameTimedOut && !frameLoaded && <div className="frame-warning"><AlertIcon /><strong>The game page hasn't responded yet.</strong><span>The source may be offline or may block embedding. You can retry or open its original website.</span><div><button className="secondary-button" onClick={() => setFrameKey((v) => v + 1)}>Retry embed</button><button className="primary-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></div>}
               </div>
-              <div className="playing-footnote"><Info size={13} /> If the game area stays blank, the website may block embedding. Use “Open original”; AIGW PLAY does not bypass third-party frame restrictions.</div>
+              <div className="playing-footnote"><Info size={13} /> {frameLoaded ? "The game page responded. Gameplay readiness cannot be verified from this console." : frameTimedOut ? "No iframe response was observed. The site may be unavailable or may block embedding." : "Waiting for the game page to respond. A response does not confirm that gameplay is ready."} Use “Open original” if the embedded view is unsuitable.</div>
               <div className="playing-quick"><button onClick={() => setQuickMenu(true)}><Menu size={14} /> Quick menu <kbd>Esc</kbd></button><button onClick={exitGame}><LogOut size={14} /> Return to dashboard</button></div>
             </div>
           )}
