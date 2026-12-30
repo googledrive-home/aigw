@@ -996,9 +996,9 @@ function HomeView({
   return (
     <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "") + " home-background-" + homeBackground}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
-        {game.previewVideo && !reducedMotion ? (
+        {homeBackground === "dynamic" && game.previewVideo && !reducedMotion ? (
           <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
-        ) : activePreview ? (
+        ) : homeBackground === "dynamic" && activePreview ? (
           <img key={activePreview} className="ps5-wallpaper-image" src={activePreview} alt="" />
         ) : null}
       </div>
