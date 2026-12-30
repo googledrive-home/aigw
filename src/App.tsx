@@ -100,6 +100,7 @@ function readStore(): Store {
             welcomeWidgets: Array.isArray(p.settings?.welcomeWidgets)
               ? p.settings.welcomeWidgets.filter((widget: string) => ["recent", "favourites", "collection", "activity", "controller"].includes(widget))
               : DEFAULT_SETTINGS.welcomeWidgets,
+            welcomeLayout: p.settings?.welcomeLayout === "grid" ? "grid" : "row",
             ...(migratingLegacy ? { interfaceSound: true } : {})
           }
         }));
