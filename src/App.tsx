@@ -430,7 +430,31 @@ function App() {
         }
         return;
       }
-      if (typing || stage !== "console" || launcherGameId || dialogMode || quickMenu || detailGameId) return;
+      if (typing || dialogMode || quickMenu) return;
+      if (stage === "profiles") {
+        const choices = Array.from(document.querySelectorAll<HTMLButtonElement>(".profile-choice, .add-profile"));
+        const currentIndex = choices.indexOf(document.activeElement as HTMLButtonElement);
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+          event.preventDefault();
+          const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+          const nextIndex = currentIndex < 0
+            ? (step > 0 ? 0 : choices.length - 1)
+            : (currentIndex + step + choices.length) % choices.length;
+          choices[nextIndex]?.focus();
+          playUiSound("move");
+          return;
+        }
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          const selected = currentIndex >= 0
+            ? choices[currentIndex]
+            : choices.find((choice) => choice.closest(".profile-card")?.classList.contains("selected")) ?? choices[0];
+          selected?.click();
+          return;
+        }
+        return;
+      }
+      if (stage !== "console" || launcherGameId || detailGameId) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         if (view === "home") selectNextHomeGame(-1);
@@ -609,7 +633,7 @@ function App() {
                   value={gateValue}
                   onFocus={(event) => event.currentTarget.select()}
                   onChange={(event) => {
-                    setGateValue(event.target.value.replace(/\\D/g, "").slice(0, 3));
+                    setGateValue(event.target.value.replace(/\D/g, "").slice(0, 3));
                     setGateError("");
                   }}
                   aria-label="Three digit page code"
@@ -655,9 +679,9 @@ function App() {
         <div className="ambient ambient-a" /><div className="ambient ambient-b" />
         <div className="profile-top"><div className="brand-lockup"><span className="brand-symbol">A</span><span>AIGW<span className="brand-light">PLAY</span></span></div><span className="local-tag"><ShieldCheck size={13} /> LOCAL PROFILES</span></div>
         <div className="profile-content">
-          <p className="eyebrow">AIGW PLAY · USER SELECT</p>
-          <h1>Who’s using this console?</h1>
-          <p className="muted">Choose a user to continue. Your games, favourites and activity stay with this browser profile.</p>
+          <p className="eyebrow">PLAYER SELECT</p>
+          <h1>Who’s playing?</h1>
+          <p className="muted">Choose a local profile. No PlayStation account or online sign-in is needed.</p>
           <div className="profile-grid">
             {store.profiles.map((profile) => (
               <div className={"profile-card " + (profile.id === store.activeId ? "selected" : "")} key={profile.id}>
