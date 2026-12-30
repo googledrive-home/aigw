@@ -1353,3 +1353,435 @@ button:disabled { opacity: .42; cursor: not-allowed; }
   letter-spacing: .1em;
 }
 
+
+
+/* System reference and browser diagnostics */
+.system-diagnostics {
+  width: 100%;
+  margin-top: 28px;
+  padding-top: 25px;
+  border-top: 1px solid var(--line);
+}
+.diagnostics-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 15px;
+}
+.diagnostics-section-heading h3 {
+  margin: 7px 0 5px;
+  color: var(--text);
+  font: 700 17px Manrope,sans-serif;
+  letter-spacing: -.025em;
+}
+.diagnostics-section-heading p:not(.eyebrow) {
+  max-width: 670px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.hardware-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.hardware-reference-card {
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  padding: 16px;
+  background: linear-gradient(145deg,rgba(116,217,255,.055),transparent 60%),var(--surface-2);
+}
+.hardware-reference-card.pro-reference {
+  background: linear-gradient(145deg,rgba(167,139,250,.085),transparent 60%),var(--surface-2);
+}
+.reference-eyebrow {
+  color: var(--accent);
+  font: 700 8px Manrope,sans-serif;
+  letter-spacing: .16em;
+}
+.hardware-reference-card h4 {
+  margin: 7px 0 12px;
+  color: var(--text);
+  font: 700 15px Manrope,sans-serif;
+}
+.diagnostic-metric {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255,255,255,.018);
+}
+.hardware-reference-card .diagnostic-metric {
+  display: grid;
+  grid-template-columns: 102px minmax(0,1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.diagnostic-metric > span {
+  color: var(--muted);
+  font: 700 8px Manrope,sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.diagnostic-metric > strong {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.hardware-reference-card .diagnostic-metric > strong { font-size: 10px; }
+.reference-footnote {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.55;
+}
+.diagnostics-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0 25px;
+}
+.diagnostics-source-links a {
+  color: var(--accent);
+  font-size: 9px;
+  text-decoration: none;
+}
+.diagnostics-source-links a:hover { text-decoration: underline; }
+.detected-heading { margin-top: 26px; }
+.diagnostics-live {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: #72d8a8;
+  font: 700 8px Manrope,sans-serif;
+  letter-spacing: .12em;
+}
+.diagnostics-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #72d8a8;
+  box-shadow: 0 0 10px rgba(114,216,168,.45);
+}
+.device-diagnostics-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+}
+.diagnostics-caveat {
+  margin: 13px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+.audio-control-row {
+  display: grid;
+  grid-template-columns: minmax(110px,1fr) minmax(120px,1.5fr) 43px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.audio-control-row label {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+}
+.audio-control-row input { width: 100%; accent-color: var(--accent); }
+.audio-control-row strong {
+  color: var(--accent);
+  font: 700 10px Manrope,sans-serif;
+  text-align: right;
+}
+.ps5-wallpaper.art-elderglen {
+  background:
+    radial-gradient(ellipse at 72% 20%,rgba(190,231,177,.24),transparent 34%),
+    radial-gradient(ellipse at 28% 60%,rgba(86,153,117,.45),transparent 42%),
+    linear-gradient(165deg,#203e48 0%,#3d756b 45%,#132a2d 100%);
+}
+.ps5-wallpaper.art-strada-pending {
+  background:
+    linear-gradient(145deg,transparent 46%,rgba(120,175,196,.13) 46.2%,transparent 47%),
+    linear-gradient(25deg,transparent 58%,rgba(224,187,135,.16) 58.2%,transparent 59%),
+    radial-gradient(ellipse at 70% 22%,rgba(100,143,170,.28),transparent 35%),
+    linear-gradient(145deg,#101c2a,#293947 55%,#111a25);
+}
+.ps5-app-art.art-elderglen,
+.library-art.art-elderglen,
+.detail-art.art-elderglen,
+.launch-art.art-elderglen {
+  background: linear-gradient(145deg,#b4d3a4 0%,#5b9678 46%,#1c3e3b 100%);
+}
+.ps5-app-art.art-strada-pending,
+.library-art.art-strada-pending,
+.detail-art.art-strada-pending,
+.launch-art.art-strada-pending {
+  background: linear-gradient(145deg,#8da9b3 0%,#465d6d 48%,#182735 100%);
+}
+.ps5-app-art.art-strada-pending::after,
+.library-art.art-strada-pending::after,
+.detail-art.art-strada-pending::after,
+.launch-art.art-strada-pending::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(155deg,transparent 0 20px,rgba(255,255,255,.075) 21px 22px,transparent 23px 42px);
+  pointer-events: none;
+}
+.library-art.art-elderglen .art-card-title,
+.detail-art.art-elderglen .detail-art-name,
+.launch-art.art-elderglen span,
+.library-art.art-strada-pending .art-card-title,
+.detail-art.art-strada-pending .detail-art-name,
+.launch-art.art-strada-pending span {
+  text-shadow: 0 2px 16px rgba(0,0,0,.5);
+}
+
+@media (max-width: 900px) {
+  .device-diagnostics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  .hardware-reference-grid { grid-template-columns: 1fr; }
+  .device-diagnostics-grid { grid-template-columns: 1fr 1fr; }
+  .hardware-reference-card { padding: 12px; }
+  .hardware-reference-card .diagnostic-metric { grid-template-columns: 86px minmax(0,1fr); }
+  .audio-control-row { grid-template-columns: 1fr 1.2fr 37px; gap: 7px; }
+}
+@media (max-width: 380px) {
+  .device-diagnostics-grid { grid-template-columns: 1fr; }
+}
+
+
+/* Profile-personalised Welcome Hub and Control Centre groups */
+.welcome-hub { margin-top: 15px; }
+.welcome-hub .ps5-activity-cards { flex-wrap: nowrap; }
+.welcome-hub-grid .ps5-activity-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+  align-items: stretch;
+}
+.welcome-hub-grid .ps5-activity-card {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: initial;
+}
+.quick-panel { scrollbar-width: thin; scrollbar-color: rgba(210,225,242,.25) transparent; }
+.control-centre-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(215,229,246,.09);
+}
+.control-centre-section > .eyebrow { margin: 0 0 9px 2px; }
+.quick-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+.quick-action-grid .quick-action {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid rgba(215,229,246,.09);
+  background: rgba(255,255,255,.025);
+}
+.quick-action-grid .quick-action:hover {
+  border-color: rgba(215,229,246,.25);
+  background: rgba(255,255,255,.07);
+}
+.quick-action-grid .quick-action span {
+  min-width: 0;
+  line-height: 1.3;
+}
+.quick-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.quick-recent-row {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid rgba(215,229,246,.08);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+  color: #eef4fb;
+  text-align: left;
+}
+.quick-recent-row:hover { background: rgba(255,255,255,.07); }
+.quick-recent-art {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  color: #fff;
+  font: 700 8px Arial,sans-serif;
+  text-align: center;
+}
+.quick-recent-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.quick-recent-copy strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.quick-recent-copy small { color: rgba(220,232,246,.48); font-size: 8px; }
+.quick-current-tag {
+  flex: 0 0 auto;
+  border: 1px solid rgba(112,216,166,.28);
+  border-radius: 999px;
+  padding: 3px 6px;
+  color: #78d9ac;
+  font: 700 7px Manrope,sans-serif;
+  letter-spacing: .08em;
+}
+.quick-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+.quick-summary-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px;
+  border: 1px solid rgba(215,229,246,.09);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+}
+.quick-summary-grid strong { color: #f4f8fc; font: 700 18px Manrope,sans-serif; }
+.quick-summary-grid span { color: rgba(220,232,246,.48); font: 700 7px Manrope,sans-serif; letter-spacing: .08em; }
+.quick-empty {
+  margin: 7px 2px;
+  color: rgba(220,232,246,.48);
+  font-size: 9px;
+  line-height: 1.5;
+}
+.quick-notification-list { display: flex; flex-direction: column; gap: 4px; }
+.quick-notification-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(215,229,246,.07);
+  border-radius: 8px;
+  color: rgba(227,237,248,.76);
+  font-size: 9px;
+  line-height: 1.45;
+}
+.quick-notification-row .notice-dot { margin-top: 4px; }
+.quick-notification-row .mini-x { margin-left: auto; flex: 0 0 auto; }
+.quick-notice-count {
+  margin-left: 6px;
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .welcome-hub-grid .ps5-activity-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .quick-action-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .quick-action-grid .quick-action { width: 100%; min-height: 55px; margin: 0; }
+}
+@media (max-width: 430px) {
+  .welcome-hub-grid .ps5-activity-cards { grid-template-columns: 1fr; }
+  .quick-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+
+/* Lower-cost presentation mode */
+.performance-mode .ambient { display: none !important; }
+.performance-mode .ps5-wallpaper-image,
+.performance-mode .ps5-wallpaper-video { animation: none !important; transform: none !important; }
+.performance-mode .ps5-topbar,
+.performance-mode .dropdown-panel,
+.performance-mode .quick-panel,
+.performance-mode .profile-modal,
+.performance-mode .ps5-activity-card { backdrop-filter: none !important; }
+.performance-mode .ps5-app-art,
+.performance-mode .ps5-activity-card,
+.performance-mode .library-card { transition: none !important; }
+.performance-mode .ps5-app-tile.selected .ps5-app-art { transform: none !important; }
+
+
+/* Welcome Hub personalisation */
+.welcome-background-select {
+  min-width: 170px;
+  height: 35px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 10px;
+}
+.welcome-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 18px 0 12px;
+}
+.welcome-order-list > strong {
+  color: var(--text);
+  font: 700 11px Manrope,sans-serif;
+}
+.welcome-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 10px;
+}
+.welcome-order-row > div { display: flex; gap: 5px; }
+.welcome-order-row .secondary-button {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 0 7px;
+}
+.home-background-midnight .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 78% 21%,rgba(91,144,191,.25),transparent 30%),
+    radial-gradient(ellipse at 19% 78%,rgba(53,82,132,.18),transparent 42%),
+    linear-gradient(145deg,#080e1d,#16243a 52%,#080d18);
+}
+.home-background-aurora .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 76% 31%,rgba(83,222,188,.24),transparent 32%),
+    radial-gradient(ellipse at 38% 15%,rgba(143,118,219,.22),transparent 36%),
+    linear-gradient(150deg,#091a2a,#17394a 53%,#11132b);
+}
+.home-background-forest .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 70% 22%,rgba(154,197,128,.2),transparent 32%),
+    radial-gradient(ellipse at 18% 74%,rgba(62,141,109,.25),transparent 42%),
+    linear-gradient(145deg,#0b1d20,#1c3b36 52%,#0b151b);
+}
+.home-background-midnight .ps5-wallpaper-image,
+.home-background-midnight .ps5-wallpaper-video,
+.home-background-aurora .ps5-wallpaper-image,
+.home-background-aurora .ps5-wallpaper-video,
+.home-background-forest .ps5-wallpaper-image,
+.home-background-forest .ps5-wallpaper-video { display: none; }
+@media (max-width: 620px) {
+  .welcome-background-select { min-width: 128px; max-width: 48%; }
+}
