@@ -32,6 +32,7 @@ type Profile = {
   favorites: string[];
   recent: RecentGame[];
   launches: Record<string, number>;
+  launcherViewMs: number;
   settings: Settings;
   passcode?: { salt: string; verifier: string };
 };
@@ -67,6 +68,7 @@ function makeGuest(): Profile {
     favorites: [],
     recent: [],
     launches: {},
+    launcherViewMs: 0,
     settings: { ...DEFAULT_SETTINGS }
   };
 }
@@ -85,6 +87,7 @@ function readStore(): Store {
           favorites: Array.isArray(p.favorites) ? p.favorites : [],
           recent: Array.isArray(p.recent) ? p.recent : [],
           launches: p.launches ?? {},
+          launcherViewMs: typeof p.launcherViewMs === "number" && p.launcherViewMs >= 0 ? p.launcherViewMs : 0,
           settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}), ...(migratingLegacy ? { interfaceSound: true } : {}) }
         }));
         const activeId = profiles.some((p) => p.id === parsed.activeId) ? parsed.activeId : profiles[0].id;
@@ -165,6 +168,7 @@ function App() {
   const selectedGame = games.find((g) => g.id === selectedGameId) ?? games[0];
   const detailGame = detailGameId ? games.find((g) => g.id === detailGameId) ?? null : null;
   const launcherGame = launcherGameId ? games.find((g) => g.id === launcherGameId) ?? null : null;
+  const launcherTime = Math.floor((activeProfile.launcherViewMs ?? 0) / 60000);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setStage("profiles"), 1150);
@@ -187,11 +191,15 @@ function App() {
 
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") suspendConsoleAudio();
+      if (document.visibilityState === "hidden") {
+        suspendConsoleAudio();
+      } else if (stage === "console" && !launcherGameId && settings.ambientSound) {
+        setConsoleAmbient(true);
+      }
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  }, [stage, launcherGameId, settings.ambientSound]);
 
   useEffect(() => {
     try {
@@ -255,6 +263,30 @@ function App() {
     }));
   };
 
+  useEffect(() => {
+    if (!launcherGameId) return;
+    let previousTick = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      const elapsed = now - previousTick;
+      previousTick = now;
+      if (document.visibilityState !== "visible" || elapsed <= 0) return;
+      const visibleMs = Math.min(elapsed, 1500);
+      setStore((current) => ({
+        ...current,
+        profiles: current.profiles.map((profile) => profile.id === current.activeId
+          ? { ...profile, launcherViewMs: (profile.launcherViewMs ?? 0) + visibleMs }
+          : profile)
+      }));
+    };
+    const onVisibility = () => { previousTick = performance.now(); };
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [launcherGameId, store.activeId]);
   const launchGame = (game: Game) => {
     if (game.urlNeedsCheck || game.launchMethod === "disabled") {
       pushNotice("This address needs checking before it can be opened.", "warning");
@@ -375,6 +407,7 @@ function App() {
           favorites: [],
           recent: [],
           launches: {},
+          launcherViewMs: 0,
           settings: { ...DEFAULT_SETTINGS },
           passcode: verifier
         };
@@ -755,7 +788,7 @@ function App() {
                     {settingsSection === "Audio" && <><h2>Audio</h2><p className="muted">Original AIGW tones and an optional generated ambient pad. Audio is created only after an interaction. External game audio remains controlled by its own website.</p><SettingToggle title="Interface sounds" description="Navigation, selection, menu, notification, profile and confirmation cues." checked={settings.interfaceSound} onChange={(v) => saveSettings({ interfaceSound: v })} /><SettingToggle title="Ambient atmosphere" description="A quiet original synthesized home-screen ambience. It stops while an embedded game is open." checked={settings.ambientSound} onChange={(v) => { saveSettings({ ambientSound: v }); setConsoleAmbient(v); }} /><div className="audio-control-row"><label htmlFor="master-volume">Master volume</label><input id="master-volume" type="range" min="0" max="1" step="0.05" value={settings.masterVolume} onChange={(e) => saveSettings({ masterVolume: Number(e.target.value) })} /><strong>{Math.round(settings.masterVolume * 100)}%</strong></div><div className="audio-control-row"><label htmlFor="interface-volume">Interface volume</label><input id="interface-volume" type="range" min="0" max="1" step="0.05" value={settings.interfaceVolume} onChange={(e) => saveSettings({ interfaceVolume: Number(e.target.value) })} /><strong>{Math.round(settings.interfaceVolume * 100)}%</strong></div><div className="audio-control-row"><label htmlFor="ambient-volume">Ambient volume</label><input id="ambient-volume" type="range" min="0" max="1" step="0.05" value={settings.ambientVolume} onChange={(e) => saveSettings({ ambientVolume: Number(e.target.value) })} /><strong>{Math.round(settings.ambientVolume * 100)}%</strong></div><div className="setting-actions"><button className="secondary-button" onClick={() => playConsoleSound("notification")}><Volume2 size={15} /> Test sound</button><button className="secondary-button" onClick={() => setConsoleAmbient(settings.ambientSound)} disabled={!settings.ambientSound}><Waves size={15} /> Restart ambience</button></div><div className="info-row"><span>External game audio</span><strong>Controlled by the game's origin</strong></div></>}
                     {settingsSection === "Controller" && <><h2>Controller</h2><p className="muted">Compatible gamepads are detected through the browser Gamepad API.</p><div className="controller-status"><span className={"controller-pulse " + (controllerConnected ? "connected" : "")} /><div><strong>{controllerConnected ? "Controller detected" : "No controller detected"}</strong><small>{controllerConnected ? "Input is available to the console. Game controls depend on the game." : "Connect a controller, then press a button or move a stick."}</small></div></div><div className="control-guide"><div><kbd>← →</kbd><span>Move between games</span></div><div><kbd>Enter</kbd><span>Open selected game</span></div><div><kbd>Esc</kbd><span>Open quick menu / go back</span></div><div><kbd>Start</kbd><span>Gamepad quick menu</span></div><div><kbd>A / Cross</kbd><span>Confirm · typical mapping</span></div><div><kbd>B / Circle</kbd><span>Back · typical mapping</span></div></div><p className="tiny-note">Controller button layouts vary by device. Embedded games receive input only if their own site supports it.</p></>}
                     {settingsSection === "User" && <><h2>User</h2><p className="muted">Local demo profile — not linked to a PlayStation Network account.</p><div className="user-setting-card"><span className="avatar-large" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><div><strong>{activeProfile.name}</strong><small>{activeProfile.passcode ? "Local passcode enabled" : "No local passcode"}</small></div></div><div className="setting-actions"><button className="secondary-button" onClick={() => startEditProfile(activeProfile)}><SlidersHorizontal size={15} /> Edit profile</button><button className="secondary-button" onClick={() => setStage("profiles")}><UserRound size={15} /> Switch profile</button><button className="secondary-button" onClick={startCreateProfile}><Plus size={15} /> Add profile</button></div><p className="tiny-note">Optional passcodes are stored as PBKDF2 verifiers using Web Crypto. They are not sent to any server.</p></>}
-                    {settingsSection === "Storage" && <><h2>Storage</h2><p className="muted">This profile's console data is stored in this browser only.</p><div className="storage-stats"><div><strong>{activeProfile.favorites.length}</strong><span>FAVOURITES</span></div><div><strong>{activeProfile.recent.length}</strong><span>RECENT GAMES</span></div><div><strong>{Object.values(activeProfile.launches).reduce((a, b) => a + b, 0)}</strong><span>OPEN ATTEMPTS</span></div></div><div className="setting-row"><div><strong>Clear profile activity</strong><small>Remove favourites, recent games and local open counts.</small></div><button className="danger-button" onClick={() => setStorageConfirm(true)}><Trash2 size={15} /> Clear activity</button></div></>}
+                    {settingsSection === "Storage" && <><h2>Storage</h2><p className="muted">This profile's console data is stored in this browser only.</p><div className="storage-stats"><div><strong>{activeProfile.favorites.length}</strong><span>FAVOURITES</span></div><div><strong>{activeProfile.recent.length}</strong><span>RECENT GAMES</span></div><div><strong>{Object.values(activeProfile.launches).reduce((a, b) => a + b, 0)}</strong><span>OPEN ATTEMPTS</span></div><div><strong>{launcherTime >= 60 ? Math.floor(launcherTime / 60) + "h " + (launcherTime % 60) + "m" : launcherTime + "m"}</strong><span>VISIBLE LAUNCH-VIEW TIME</span></div></div><p className="tiny-note">This is time with an AIGW embedded launch view open while this tab is visible. It is not verified gameplay time and excludes external game tabs.</p><div className="setting-row"><div><strong>Clear profile activity</strong><small>Remove favourites, recent games and local open counts.</small></div><button className="danger-button" onClick={() => setStorageConfirm(true)}><Trash2 size={15} /> Clear activity</button></div></>}
                     {settingsSection === "System" && <><h2>System</h2><p className="muted">AIGW PLAY is an independent browser-game launcher.</p><div className="info-row"><span>Application</span><strong>AIGW PLAY</strong></div><div className="info-row"><span>Version</span><strong>1.0.0</strong></div><div className="info-row"><span>Platform</span><strong>Browser · local-first</strong></div><div className="setting-row"><div><strong>Reset profile settings</strong><small>Restore the default theme, accent and interface preferences.</small></div><button className="secondary-button" onClick={resetProfileSettings}><SlidersHorizontal size={15} /> Reset settings</button></div><div className="setting-row"><div><strong>Restart interface</strong><small>Return to the opening profile selector.</small></div><button className="secondary-button" onClick={() => { setView("home"); setStage("profiles"); }}><RotateCcwIcon /> Restart</button></div><SystemDiagnostics /></>}
                   </div>
                 </div>
