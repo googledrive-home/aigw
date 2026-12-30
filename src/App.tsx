@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type MouseEvent, type ReactNode, type SetStateAction } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, ChevronLeft, ChevronRight,
-  CircleHelp, Clock3, Compass, ExternalLink, Gamepad2, Globe, Grid2X2, Heart, Home,
+  CircleHelp, Clock3, Compass, ExternalLink, Gamepad2, Github, Globe, Grid2X2, Heart, Home,
   Info, Keyboard, Library, LogOut, Maximize2, Menu, Monitor, Moon, Mountain, Play,
   Plus, Search, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Sparkles,
   Sun, Trash2, UserRound, Volume2, VolumeX, Waves, X, Zap
@@ -589,31 +589,30 @@ function App() {
 
     return (
       <div className="notfound-screen" onClickCapture={captureUiClick}>
-        <header className="notfound-header">
-          <div className="notfound-github-brand"><span className="notfound-mark">●</span><strong>GitHub</strong></div>
-          <span>GitHub Pages</span>
-        </header>
         <main className="notfound-main">
-          <section className="notfound-message">
-            <button
-              type="button"
-              className="notfound-code"
-              aria-label="Edit the 404 page code"
-              onClick={() => {
-                setGateEditing(true);
-                setGateValue("404");
-                setGateError("");
-                window.setTimeout(() => gateInputRef.current?.select(), 0);
-              }}
-            >404</button>
-            <div className="notfound-copy">
-              <h1>There isn’t a GitHub Pages site here.</h1>
-              <p>If you’re trying to publish one, read the <a href="https://docs.github.com/pages" target="_blank" rel="noreferrer">GitHub Pages documentation</a> to learn how to set up your own site.</p>
-              <p>For root URLs (like <code>http://example.com/</code>) you must provide an <code>index.html</code> file.</p>
-            </div>
+          <button
+            type="button"
+            className="notfound-code"
+            aria-label="Edit the 404 page code"
+            onClick={() => {
+              setGateEditing(true);
+              setGateValue("404");
+              setGateError("");
+              window.setTimeout(() => gateInputRef.current?.select(), 0);
+            }}
+          >404</button>
+          <section className="notfound-copy">
+            <h1>There isn't a GitHub Pages site here.</h1>
+            <p>
+              If you're trying to publish one, <a href="https://docs.github.com/pages" target="_blank" rel="noreferrer">read the full documentation</a> to learn how to set up <strong>GitHub Pages</strong> for your repository, organization, or user account.
+            </p>
           </section>
-          <div className="notfound-divider" />
-          <p className="notfound-footer-note">GitHub Pages · AIGW PLAY</p>
+          <footer className="notfound-footer">
+            <a href="https://www.githubstatus.com/" target="_blank" rel="noreferrer">GitHub Status</a>
+            <span>—</span>
+            <a href="https://twitter.com/githubstatus" target="_blank" rel="noreferrer">@githubstatus</a>
+          </footer>
+          <div className="notfound-octocat" aria-hidden="true"><Github size={31} strokeWidth={1.8} /></div>
         </main>
         {gateEditing && (
           <div className="gate-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setGateEditing(false); }}>
