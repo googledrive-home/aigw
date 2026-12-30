@@ -497,6 +497,13 @@ function App() {
   };
 
   useEffect(() => {
+    if (quickMenu) {
+      const firstAction = document.querySelector<HTMLButtonElement>(".quick-panel button:not(:disabled)");
+      firstAction?.focus();
+    }
+  }, [quickMenu]);
+
+  useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const typing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT" || target?.isContentEditable;
@@ -516,6 +523,15 @@ function App() {
         } else if (!typing && stage === "console") {
           setQuickMenu(true);
         }
+        return;
+      }
+      if (quickMenu && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".quick-panel button:not(:disabled)"));
+        const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        const nextIndex = currentIndex < 0 ? 0 : Math.max(0, Math.min(buttons.length - 1, currentIndex + step));
+        buttons[nextIndex]?.focus();
         return;
       }
       if (typing || stage !== "console" || launcherGameId || dialogMode || quickMenu || detailGameId) return;
@@ -572,7 +588,7 @@ function App() {
         previousPad.current = {};
         return;
       }
-      if (launcherGameId) {
+      if (launcherGameId && !quickMenu) {
         const menuPressed = Boolean(pad.buttons[9]?.pressed);
         if (menuPressed && !previousPad.current.menu) {
           playUiSound("select");
@@ -583,7 +599,7 @@ function App() {
         return;
       }
 
-      if (stage === "console" && !launcherGameId && !dialogMode) {
+      if (stage === "console" && (!launcherGameId || quickMenu) && !dialogMode) {
         const axisX = pad.axes[0] ?? 0;
         const axisY = pad.axes[1] ?? 0;
         const pressed: Record<string, boolean> = {
