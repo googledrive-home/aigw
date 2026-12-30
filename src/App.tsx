@@ -656,7 +656,7 @@ function App() {
   };
 
   const clearProfileData = () => {
-    updateActive((p) => ({ ...p, favorites: [], recent: [], launches: {} }));
+    updateActive((p) => ({ ...p, favorites: [], recent: [], launches: {}, launcherViewMs: 0 }));
     setStorageConfirm(false);
     pushNotice("This profile's favourites and recent activity were cleared.", "success");
   };
@@ -805,7 +805,7 @@ function App() {
             <div className="playing-screen">
               <header className="playing-topbar"><button className="playing-back" onClick={() => setQuickMenu(true)}><ArrowLeft size={16} /> Console menu</button><div className="playing-title"><span className="live-dot" /> {launcherGame.title}</div><div className="playing-actions"><button className="icon-button" onClick={requestFullscreen} title="Fullscreen"><Maximize2 size={17} /></button><button className="secondary-button compact-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></header>
               <div className="game-frame-wrap">
-                <iframe key={frameKey} className="game-frame" src={launcherGame.url} title={launcherGame.title + " game"} allow="autoplay; fullscreen; pointer-lock" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => setFrameLoaded(true)} />
+                <iframe key={frameKey} className="game-frame" src={launcherGame.url} title={launcherGame.title + " game"} allow="autoplay; fullscreen; gamepad; pointer-lock" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => setFrameLoaded(true)} />
                 {frameTimedOut && !frameLoaded && <div className="frame-warning"><AlertIcon /><strong>The game page hasn't responded yet.</strong><span>The source may be offline or may block embedding. You can retry or open its original website.</span><div><button className="secondary-button" onClick={() => setFrameKey((v) => v + 1)}>Retry embed</button><button className="primary-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></div>}
               </div>
               <div className="playing-footnote"><Info size={13} /> {frameLoaded ? "The game page responded. Gameplay readiness cannot be verified from this console." : frameTimedOut ? "No iframe response was observed. The site may be unavailable or may block embedding." : "Waiting for the game page to respond. A response does not confirm that gameplay is ready."} Use “Open original” if the embedded view is unsuitable.</div>
@@ -816,7 +816,7 @@ function App() {
       )}
       {quickMenu && (
         <div className="quick-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickMenu(false); }}>
-          <div className="quick-panel"><div className="quick-header"><div><p className="eyebrow">AIGW PLAY</p><h2>Quick menu</h2></div><button className="icon-button" onClick={() => setQuickMenu(false)}><X size={18} /></button></div>
+          <div className="quick-panel"><div className="quick-header"><div><p className="eyebrow">AIGW PLAY</p><h2>Control Centre</h2></div><button className="icon-button" onClick={() => setQuickMenu(false)}><X size={18} /></button></div>
             <div className="quick-now"><span className="avatar-small" style={{ background: activeProfile.color }}>{activeProfile.avatar}</span><div><strong>{activeProfile.name}</strong><small>{launcherGame ? "Currently playing · " + launcherGame.title : "Console home"}</small></div></div>
             <button className="quick-action" onClick={() => { if (launcherGame) exitGame(); else setQuickMenu(false); }}><Home size={17} /><span>Return to dashboard</span><ChevronRight size={16} /></button>
             <button className="quick-action" onClick={() => { setQuickMenu(false); setView("settings"); if (launcherGame) exitGame(); setSettingsSection("Audio"); }}><Volume2 size={17} /><span>Audio settings</span><ChevronRight size={16} /></button>
@@ -908,7 +908,7 @@ function HomeView({
             <span className="ps5-online-dot" />
             <span>{game.category}</span>
             <span className="ps5-meta-divider">|</span>
-            <span>{game.verified ? "Ready to play" : game.urlNeedsCheck ? "Address needs checking" : "Source not verified"}</span>
+            <span>{game.urlNeedsCheck ? "Address needs checking" : game.launchMethod === "external" ? "Opens original website" : game.verified ? "Source checked" : "Source not verified"}</span>
           </div>
           <h1 className={"ps5-game-wordmark ps5-logo-" + game.id}>
             <span>{game.logo ?? game.title}</span>
