@@ -874,7 +874,7 @@ function App() {
                   }}>
                     <span className={"quick-recent-art art-" + recentGame.art}>{recentGame.logo ?? recentGame.title}</span>
                     <span className="quick-recent-copy"><strong>{recentGame.title}</strong><small>{isCurrent ? "Currently open · session retained" : item.method === "external" ? "Recently opened · external site" : "Recently opened · reopen game"}</small></span>
-                    {isCurrent ? <badge className="quick-current-tag">OPEN</badge> : <ChevronRight size={15} />}
+                    {isCurrent ? <span className="quick-current-tag">OPEN</span> : <ChevronRight size={15} />}
                   </button>;
                 })}
                 {activeProfile.recent.length === 0 && <p className="quick-empty">Games you open will appear here. Opening Control Centre keeps the current embedded frame mounted.</p>}
@@ -901,7 +901,7 @@ function App() {
               <p className="eyebrow">PROFILE</p>
               <div className="quick-action-grid">
                 <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setStage("profiles"); }}><UserRound size={17} /><span>Switch profile</span><ChevronRight size={16} /></button>
-                <button className="quick-action" onClick={() => { setQuickMenu(false); setProfileMenu(true); }}><SettingsIcon size={17} /><span>Profile menu</span><ChevronRight size={16} /></button>
+                <button className="quick-action" onClick={() => { setQuickMenu(false); if (launcherGame) exitGame(); setView("settings"); setSettingsSection("User"); }}><SettingsIcon size={17} /><span>Profile settings</span><ChevronRight size={16} /></button>
               </div>
             </div>
 
@@ -968,7 +968,7 @@ function HomeView({
   return (
     <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "")}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
-        {game.previewVideo ? (
+        {game.previewVideo && !reducedMotion ? (
           <video className="ps5-wallpaper-video" src={game.previewVideo} poster={game.previewPoster ?? game.artwork} autoPlay muted loop playsInline preload="metadata" />
         ) : activePreview ? (
           <img key={activePreview} className="ps5-wallpaper-image" src={activePreview} alt="" />
