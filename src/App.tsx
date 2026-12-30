@@ -256,7 +256,7 @@ function App() {
   };
 
   const launchGame = (game: Game) => {
-    if (game.urlNeedsCheck) {
+    if (game.urlNeedsCheck || game.launchMethod === "disabled") {
       pushNotice("This address needs checking before it can be opened.", "warning");
       return;
     }
@@ -281,9 +281,9 @@ function App() {
       pushNotice("No browser tab was opened because this address is not verified.", "warning");
       return;
     }
-    window.open(game.url, "_blank", "noopener,noreferrer");
+    const opened = window.open(game.url, "_blank", "noopener,noreferrer");
     recordOpen(game.id, "external");
-    pushNotice("Opening the original game website in a new tab.", "success");
+    pushNotice(opened ? "Opening the original game website in a new tab." : "The browser blocked the new tab. Allow pop-ups for AIGW PLAY or use the game details link.", opened ? "success" : "warning");
   };
 
   const exitGame = () => {
@@ -503,6 +503,10 @@ function App() {
         lastDirection = "";
         return;
       }
+      if (stage !== "console" || launcherGameId || dialogMode) {
+        previousPad.current = {};
+        return;
+      }
 
       if (stage === "console" && !launcherGameId && !dialogMode) {
         const axisX = pad.axes[0] ?? 0;
@@ -564,7 +568,7 @@ function App() {
     const onConnected = () => schedule();
     const onDisconnected = () => {
       previousPad.current = {};
-      schedule();
+      if (stage === "console" && !launcherGameId && !dialogMode) schedule();
     };
     const onVisibility = () => {
       if (document.visibilityState === "visible") schedule();
@@ -881,7 +885,7 @@ function HomeView({
           <p className="ps5-game-description">{game.description}</p>
           <div className="ps5-game-actions">
             <button className="ps5-play-button" onClick={() => onLaunch(game)} disabled={game.urlNeedsCheck}>
-              <Play size={16} fill="currentColor" /> Play Game
+              <Play size={16} fill="currentColor" /> {game.launchMethod === "external" ? "Open Game" : "Play Game"}
             </button>
             <button className="ps5-more-button" onClick={() => onDetails(game.id)} aria-label={"More information about " + game.title} title="Game information">
               <span>•••</span>
@@ -930,7 +934,7 @@ function GameCard({ game, favorite, recent, onFavorite, onDetails, onLaunch, com
         {game.artwork && <img className={"library-cover-image" + (game.artworkFit === "contain" ? " art-contain" : "")} src={game.artwork} alt="" loading="lazy" />}
         <span className="art-card-title">{game.logo ?? game.title}</span>
         {game.logoSubtitle && <span className="art-card-subtitle">{game.logoSubtitle}</span>}</button>
-      <div className="library-card-body"><div className="library-card-title"><div><strong>{game.title}</strong><span>{game.category} {recent && <i>· Recently opened</i>}</span></div><button className={"favorite-button " + (favorite ? "active" : "")} onClick={onFavorite} aria-label={favorite ? "Remove favourite" : "Add favourite"}><Heart size={17} fill={favorite ? "currentColor" : "none"} /></button></div><p>{game.description}</p><div className="library-card-actions"><button className="primary-button small-button" onClick={onLaunch} disabled={game.urlNeedsCheck}><Play size={13} fill="currentColor" /> {game.urlNeedsCheck ? "Check URL" : "Play"}</button><button className="card-details-button" onClick={onDetails}>Details <ChevronRight size={14} /></button></div>{!game.verified && <span className="unverified-note">{game.urlNeedsCheck ? "URL needs verification" : "Source details unverified"}</span>}</div>
+      <div className="library-card-body"><div className="library-card-title"><div><strong>{game.title}</strong><span>{game.category} {recent && <i>· Recently opened</i>}</span></div><button className={"favorite-button " + (favorite ? "active" : "")} onClick={onFavorite} aria-label={favorite ? "Remove favourite" : "Add favourite"}><Heart size={17} fill={favorite ? "currentColor" : "none"} /></button></div><p>{game.description}</p><div className="library-card-actions"><button className="primary-button small-button" onClick={onLaunch} disabled={game.urlNeedsCheck}><Play size={13} fill="currentColor" /> {game.urlNeedsCheck ? "Check URL" : game.launchMethod === "external" ? "Open" : "Play"}</button><button className="card-details-button" onClick={onDetails}>Details <ChevronRight size={14} /></button></div>{!game.verified && <span className="unverified-note">{game.urlNeedsCheck ? "URL needs verification" : "Source details unverified"}</span>}</div>
     </article>
   );
 }
@@ -946,7 +950,7 @@ function GameDetails({ game, favorite, launches, onClose, onLaunch, onFavorite, 
           {game.artwork && <img className={"detail-cover-image" + (game.artworkFit === "contain" ? " art-contain" : "")} src={game.artwork} alt="" />}
           <span className="detail-art-name">{game.logo ?? game.title}</span>
           {game.logoSubtitle && <span className="detail-art-subtitle">{game.logoSubtitle}</span>}</div>
-        <div className="detail-copy"><p className="eyebrow">{game.category.toUpperCase()} <span className="detail-divider">/</span> {game.verified ? "SOURCE DETAILS CHECKED" : game.urlNeedsCheck ? "ADDRESS NEEDS CHECKING" : "SOURCE UNVERIFIED"}</p><h1>{game.title}</h1><p className="detail-tagline">{game.tagline}</p><p className="detail-description">{game.description}</p><div className="detail-actions"><button className="primary-button" disabled={game.urlNeedsCheck} onClick={onLaunch}><Play size={16} fill="currentColor" /> {game.urlNeedsCheck ? "URL needs checking" : "Launch game"}</button><button className="glass-button" disabled={game.urlNeedsCheck} onClick={onOpenOriginal}><ExternalLink size={15} /> Open original site</button><button className={"hero-fav " + (favorite ? "favorited" : "")} onClick={onFavorite}><Heart size={18} fill={favorite ? "currentColor" : "none"} /></button></div><div className="detail-metrics"><div><span>OPENED</span><strong>{launches}</strong></div><div><span>CATALOGUE</span><strong>#{String(games.findIndex((g) => g.id === game.id) + 1).padStart(2, "0")}</strong></div><div><span>STATUS</span><strong>{game.verified ? "Checked" : "Unverified"}</strong></div></div></div>
+        <div className="detail-copy"><p className="eyebrow">{game.category.toUpperCase()} <span className="detail-divider">/</span> {game.verified ? "SOURCE DETAILS CHECKED" : game.urlNeedsCheck ? "ADDRESS NEEDS CHECKING" : "SOURCE UNVERIFIED"}</p><h1>{game.title}</h1><p className="detail-tagline">{game.tagline}</p><p className="detail-description">{game.description}</p><div className="detail-actions"><button className="primary-button" disabled={game.urlNeedsCheck} onClick={onLaunch}><Play size={16} fill="currentColor" /> {game.urlNeedsCheck ? "URL needs checking" : game.launchMethod === "external" ? "Open in new tab" : "Launch game"}</button><button className="glass-button" disabled={game.urlNeedsCheck} onClick={onOpenOriginal}><ExternalLink size={15} /> Open original site</button><button className={"hero-fav " + (favorite ? "favorited" : "")} onClick={onFavorite}><Heart size={18} fill={favorite ? "currentColor" : "none"} /></button></div><div className="detail-metrics"><div><span>OPENED</span><strong>{launches}</strong></div><div><span>CATALOGUE</span><strong>#{String(games.findIndex((g) => g.id === game.id) + 1).padStart(2, "0")}</strong></div><div><span>STATUS</span><strong>{game.verified ? "Checked" : "Unverified"}</strong></div></div></div>
       </div>
       <div className="detail-information"><div><p className="eyebrow">HOW TO PLAY</p><h3>Controls</h3><p>{game.controls}</p></div><div><p className="eyebrow">COMPATIBILITY</p><h3>Requirements</h3><p>{game.requirements}</p></div><div><p className="eyebrow">SOURCE</p><h3>Original website</h3><p className="source-url">{game.url}</p>{game.artworkCredit && <span className="artwork-credit">Artwork source: {game.artworkCredit}</span>}{!game.verified && <span className="unverified-note">We couldn't verify this game's details, so its catalogue description remains cautious.</span>}</div></div>
     </div>
