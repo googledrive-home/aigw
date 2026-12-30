@@ -55,7 +55,7 @@ function operatingSystem(nav: ExtendedNavigator): string {
 function graphicsDetails(): { webgl: string; webgl2: string; graphics: string } {
   const canvas = document.createElement("canvas");
   const gl2 = canvas.getContext("webgl2");
-  const gl = gl2 ?? canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl");
+  const gl = (gl2 ?? canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl")) as WebGLRenderingContext | WebGL2RenderingContext | null;
   if (!gl) return { webgl: "Unavailable", webgl2: "Unavailable", graphics: "Not exposed" };
 
   let graphics = "Renderer details restricted by browser";
