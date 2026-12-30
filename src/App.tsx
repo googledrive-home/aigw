@@ -7,6 +7,7 @@ import {
   Sun, Trash2, UserRound, Volume2, VolumeX, Waves, X, Zap
 } from "lucide-react";
 import { games, type Game } from "./data/games";
+import { playConsoleSound } from "./lib/consoleAudio";
 
 type Theme = "dark" | "light";
 type Settings = {
@@ -110,37 +111,8 @@ function App() {
   const activeProfile = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0] ?? makeGuest();
   const settings = activeProfile.settings ?? DEFAULT_SETTINGS;
 
-  const audioContextRef = useRef<AudioContext | null>(null);
   const playUiSound = (kind: "move" | "select" | "back" = "select") => {
-    if (!settings.interfaceSound) return;
-    try {
-      const AudioContextClass = window.AudioContext;
-      if (!AudioContextClass) return;
-      const context = audioContextRef.current ?? new AudioContextClass();
-      audioContextRef.current = context;
-      if (context.state === "suspended") void context.resume();
-      const now = context.currentTime;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const frequencies = kind === "back"
-        ? [440, 330]
-        : kind === "move"
-          ? [610, 760]
-          : [520, 790];
-      const duration = kind === "move" ? 0.052 : 0.082;
-      oscillator.type = kind === "back" ? "sine" : "triangle";
-      oscillator.frequency.setValueAtTime(frequencies[0], now);
-      oscillator.frequency.exponentialRampToValueAtTime(frequencies[1], now + duration);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(kind === "move" ? 0.018 : 0.027, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(now);
-      oscillator.stop(now + duration + 0.01);
-    } catch {
-      // Audio is an optional enhancement; unavailable audio never blocks navigation.
-    }
+    playConsoleSound(kind, settings.interfaceSound);
   };
   const captureUiClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
@@ -559,9 +531,9 @@ function App() {
         <div className="ambient ambient-a" /><div className="ambient ambient-b" />
         <div className="profile-top"><div className="brand-lockup"><span className="brand-symbol">A</span><span>AIGW<span className="brand-light">PLAY</span></span></div><span className="local-tag"><ShieldCheck size={13} /> LOCAL PROFILES</span></div>
         <div className="profile-content">
-          <p className="eyebrow">PLAYER SELECT</p>
-          <h1>Who's playing?</h1>
-          <p className="muted">Choose a local profile. No PlayStation account or online sign-in is needed.</p>
+          <p className="eyebrow">AIGW PLAY · USER SELECT</p>
+          <h1>Who’s using this console?</h1>
+          <p className="muted">Choose a user to continue. Your games, favourites and activity stay with this browser profile.</p>
           <div className="profile-grid">
             {store.profiles.map((profile) => (
               <div className="profile-card" key={profile.id}>
@@ -675,14 +647,14 @@ function App() {
       {detailGame && !launcherGame && <GameDetails game={detailGame} favorite={isFavorite(detailGame.id)} launches={activeProfile.launches[detailGame.id] ?? 0} onClose={() => setDetailGameId(null)} onLaunch={() => launchGame(detailGame)} onFavorite={() => toggleFavorite(detailGame.id)} onOpenOriginal={() => openOriginal(detailGame)} />}
       {launcherGame && (
         <div className="game-launcher" ref={launcherRef}>
-          {launchPhase === "loading" ? <div className="launch-loading"><div className={"launch-art art-" + launcherGame.art}><span>{launcherGame.title}</span></div><div className="launch-loading-copy"><p className="eyebrow">STARTING GAME</p><h2>{launcherGame.title}</h2><div className="loading-track"><span /></div><small>Preparing your play session</small></div></div> : (
+          {launchPhase === "loading" ? <div className="launch-loading"><div className={"launch-art art-" + launcherGame.art}>{launcherGame.artwork && <img className="launch-art-image" src={launcherGame.artwork} alt="" />}<span>{launcherGame.title}</span></div><div className="launch-loading-copy"><p className="eyebrow">STARTING GAME</p><h2>{launcherGame.title}</h2><div className="loading-track"><span /></div><small>Preparing your play session</small></div></div> : (
             <div className="playing-screen">
-              <header className="playing-topbar"><button className="playing-back" onClick={() => setQuickMenu(true)}><ArrowLeft size={16} /> Console menu</button><div className="playing-title"><span className="live-dot" /> {launcherGame.title}</div><div className="playing-actions"><button className="icon-button" onClick={requestFullscreen} title="Fullscreen"><Maximize2 size={17} /></button><button className="secondary-button compact-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></header>
+              <header className="playing-topbar"><button className="playing-back" onClick={() => setQuickMenu(true)}><ArrowLeft size={16} /><span>Control Centre</span><kbd>ESC</kbd></button><div className="playing-title"><span className="playing-title-kicker">NOW PLAYING</span><strong>{launcherGame.title}</strong></div><div className="playing-actions"><button className="icon-button" onClick={requestFullscreen} title="Fullscreen"><Maximize2 size={17} /></button><button className="secondary-button compact-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></header>
               <div className="game-frame-wrap">
                 <iframe key={frameKey} className="game-frame" src={launcherGame.url} title={launcherGame.title + " game"} allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => setFrameLoaded(true)} />
                 {frameTimedOut && !frameLoaded && <div className="frame-warning"><AlertIcon /><strong>The game page hasn't responded yet.</strong><span>The source may be offline or may block embedding. You can retry or open its original website.</span><div><button className="secondary-button" onClick={() => setFrameKey((v) => v + 1)}>Retry embed</button><button className="primary-button" onClick={() => openOriginal(launcherGame)} disabled={launcherGame.urlNeedsCheck}><ExternalLink size={14} /> Open original</button></div></div>}
               </div>
-              <div className="playing-footnote"><Info size={13} /> If the game area stays blank, the website may block embedding. Use “Open original”; AIGW PLAY does not bypass third-party frame restrictions.</div>
+              <div className="playing-footnote"><Info size={12} /> Game streamed from its original website · Some sites may restrict embedded play.</div>
               <div className="playing-quick"><button onClick={() => setQuickMenu(true)}><Menu size={14} /> Quick menu <kbd>Esc</kbd></button><button onClick={exitGame}><LogOut size={14} /> Return to dashboard</button></div>
             </div>
           )}
