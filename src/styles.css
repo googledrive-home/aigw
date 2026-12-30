@@ -1717,3 +1717,71 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 .performance-mode .ps5-activity-card,
 .performance-mode .library-card { transition: none !important; }
 .performance-mode .ps5-app-tile.selected .ps5-app-art { transform: none !important; }
+
+
+/* Welcome Hub personalisation */
+.welcome-background-select {
+  min-width: 170px;
+  height: 35px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 10px;
+}
+.welcome-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 18px 0 12px;
+}
+.welcome-order-list > strong {
+  color: var(--text);
+  font: 700 11px Manrope,sans-serif;
+}
+.welcome-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 10px;
+}
+.welcome-order-row > div { display: flex; gap: 5px; }
+.welcome-order-row .secondary-button {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 0 7px;
+}
+.home-background-midnight .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 78% 21%,rgba(91,144,191,.25),transparent 30%),
+    radial-gradient(ellipse at 19% 78%,rgba(53,82,132,.18),transparent 42%),
+    linear-gradient(145deg,#080e1d,#16243a 52%,#080d18);
+}
+.home-background-aurora .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 76% 31%,rgba(83,222,188,.24),transparent 32%),
+    radial-gradient(ellipse at 38% 15%,rgba(143,118,219,.22),transparent 36%),
+    linear-gradient(150deg,#091a2a,#17394a 53%,#11132b);
+}
+.home-background-forest .ps5-wallpaper {
+  background:
+    radial-gradient(ellipse at 70% 22%,rgba(154,197,128,.2),transparent 32%),
+    radial-gradient(ellipse at 18% 74%,rgba(62,141,109,.25),transparent 42%),
+    linear-gradient(145deg,#0b1d20,#1c3b36 52%,#0b151b);
+}
+.home-background-midnight .ps5-wallpaper-image,
+.home-background-midnight .ps5-wallpaper-video,
+.home-background-aurora .ps5-wallpaper-image,
+.home-background-aurora .ps5-wallpaper-video,
+.home-background-forest .ps5-wallpaper-image,
+.home-background-forest .ps5-wallpaper-video { display: none; }
+@media (max-width: 620px) {
+  .welcome-background-select { min-width: 128px; max-width: 48%; }
+}
