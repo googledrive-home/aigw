@@ -630,7 +630,7 @@ function App() {
     const onConnected = () => schedule();
     const onDisconnected = () => {
       previousPad.current = {};
-      if (stage === "console" && !launcherGameId && !dialogMode) schedule();
+      if (stage === "console") schedule();
     };
     const onVisibility = () => {
       if (document.visibilityState === "visible") schedule();
