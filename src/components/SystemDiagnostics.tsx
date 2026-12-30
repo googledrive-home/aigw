@@ -132,7 +132,9 @@ function useDeviceDetails(): DeviceDetails {
     };
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
-    storageTimer = window.setInterval(() => void refresh(), 5000);
+    storageTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 5000);
 
     return () => {
       active = false;
