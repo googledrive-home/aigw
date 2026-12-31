@@ -546,7 +546,7 @@ function App() {
       const pads = navigator.getGamepads();
       const pad = Array.from(pads).find((item) => item !== null);
       setControllerConnected(Boolean(pad));
-      if (!pad || stage !== "console" || launcherGameId || launchCentreGameId || dialogMode) return;
+      if (!pad || stage !== "console" || launcherGameId || dialogMode) return;
       const axisX = pad.axes[0] ?? 0;
       const axisY = pad.axes[1] ?? 0;
       const pressed: Record<string, boolean> = {
@@ -559,6 +559,20 @@ function App() {
         menu: Boolean(pad.buttons[9]?.pressed)
       };
       const previous = previousPad.current;
+      if (launchCentreGameId) {
+        if (pressed.back && !previous.back) {
+          playUiSound("back");
+          setLaunchCentreGameId(null);
+          setDetailGameId(launchCentreGameId);
+        } else if (pressed.confirm && !previous.confirm) {
+          document.querySelector<HTMLButtonElement>(".launch-now-button")?.click();
+        } else if (pressed.menu && !previous.menu) {
+          playUiSound("select");
+          setQuickMenu(true);
+        }
+        previousPad.current = pressed;
+        return;
+      }
       if (pressed.menu && !previous.menu) {
         playUiSound("select");
         setQuickMenu((open) => !open);
@@ -774,7 +788,7 @@ function App() {
 
   return (
     <div
-      className={"app-shell " + (consoleSettings.theme === "light" ? "theme-light" : "theme-dark") + " console-theme-" + consoleSettings.consoleTheme + " console-transition-" + consoleSettings.transitionStyle + (view === "home" ? " home-shell" : "") + (!consoleSettings.hoverEffects ? " no-hover-effects" : "") + (!consoleSettings.backgroundEffects ? " no-background-effects" : "")}
+      className={"app-shell " + (consoleSettings.theme === "light" ? "theme-light" : "theme-dark") + " console-theme-" + consoleSettings.consoleTheme + " console-transition-" + consoleSettings.transitionStyle + (view === "home" ? " home-shell" : "") + (!consoleSettings.hoverEffects ? " no-hover-effects" : "") + (!consoleSettings.backgroundEffects ? " no-background-effects" : "") + (consoleSettings.reducedMotion ? " console-reduced-motion" : "")}
       style={{
         "--accent": consoleSettings.accent,
         "--ui-scale": String(consoleSettings.uiScale),
@@ -983,6 +997,14 @@ function HomeView({
   }, [hoveredGameId, allGames]);
 
   const wallpaperImage = game.artwork ?? game.previewPoster ?? game.previewImage;
+
+  useEffect(() => {
+    if (hoveredGameId && hoveredGameId !== game.id) {
+      setHoveredGameId(null);
+      setActivePreviewId(null);
+    }
+  }, [game.id, hoveredGameId]);
+
   const selectTile = (item: Game) => {
     onSelect(item.id);
     if (touchDevice) {
@@ -1005,7 +1027,7 @@ function HomeView({
   return (
     <section className={"ps5-home-screen art-" + game.art + (reducedMotion ? " ps5-reduced-motion" : "") + (!hoverEffects ? " ps5-no-hover" : "")}>
       <div className={"ps5-wallpaper art-" + game.art} aria-hidden="true">
-        {wallpaperImage && <img className="ps5-wallpaper-image" src={wallpaperImage} alt="" />}
+        {wallpaperImage && <img key={game.id} className="ps5-wallpaper-image" src={wallpaperImage} alt="" />}
         <span className="ps5-wallpaper-colour" />
       </div>
       <div className="ps5-wallpaper-shade" aria-hidden="true" />
@@ -1269,6 +1291,8 @@ function GameLaunchCentre({ game, favorite, phase, launchAnimations, onBack, onL
   game: Game; favorite: boolean; phase: "ready" | "launching"; launchAnimations: boolean;
   onBack: () => void; onLaunch: () => void; onFavorite: () => void; onInformation: () => void;
 }) {
+  const browserCompatibility = game.browserCompatibility ?? (/modern browser/i.test(game.requirements ?? "") ? "Modern browser" : "Not specified");
+  const supportedDevices = game.devices?.length ? game.devices.join(", ") : "Not specified";
   return (
     <div className={"launch-centre launch-centre-" + game.art + (phase === "launching" ? " is-launching" : "") + (!launchAnimations ? " no-launch-animation" : "")}>
       <div className="launch-centre-background">{game.artwork && <img src={game.artwork} alt="" />}</div>
@@ -1279,7 +1303,7 @@ function GameLaunchCentre({ game, favorite, phase, launchAnimations, onBack, onL
         <div className="launch-centre-copy">
           <p className="eyebrow">{phase === "launching" ? "OPENING EXTERNAL GAME" : "READY WHEN YOU ARE"}</p>
           <h1>{game.title}</h1><p className="launch-centre-tagline">{game.tagline}</p><p className="launch-centre-description">{game.description}</p>
-          <div className="launch-centre-facts"><div><span>GENRE</span><strong>{game.category || "Not specified"}</strong></div><div><span>LAUNCH METHOD</span><strong>{game.launchMethod === "external" ? "New browser tab" : "Embedded player"}</strong></div><div><span>ADDRESS</span><strong>{game.verified ? "Verified" : "Not verified"}</strong></div></div>
+          <div className="launch-centre-facts"><div><span>GENRE</span><strong>{game.category || "Not specified"}</strong></div><div><span>LAUNCH METHOD</span><strong>{game.launchMethod === "external" ? "New browser tab" : "Embedded player"}</strong></div><div><span>SUPPORTED DEVICES</span><strong>{supportedDevices}</strong></div><div><span>BROWSER</span><strong>{browserCompatibility}</strong></div><div><span>ADDRESS</span><strong>{game.verified ? "Verified" : "Not verified"}</strong></div></div>
           <div className="launch-centre-requirements"><strong>Controls</strong><p>{game.controls || "Not specified"}</p><strong>Browser requirements</strong><p>{game.requirements || "Not specified"}</p></div>
           {phase === "launching" ? <div className="external-launch-status"><span className="launch-pulse" /><div><strong>Opening in a new tab</strong><small>The external site's loading state is not available inside AIGW PLAY.</small></div></div> : <div className="launch-centre-actions">
             <button className="launch-now-button" onClick={onLaunch} disabled={game.urlNeedsCheck}><Play size={19} fill="currentColor" /> PLAY NOW</button>
