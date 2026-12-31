@@ -20,6 +20,16 @@ export type Game = {
   artworkFit?: "cover" | "contain";
   artworkCredit?: string;
   launchMethod?: "embedded" | "external";
+  developer?: string;
+  releaseDate?: string;
+  platforms?: string[];
+  devices?: string[];
+  browserCompatibility?: string;
+  technologies?: string[];
+  webglSupport?: string;
+  desktopSupport?: string;
+  mobileSupport?: string;
+  officialWebsite?: string;
 };
 
 export const games: Game[] = [
