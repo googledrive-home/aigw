@@ -2293,9 +2293,9 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 .app-shell .library-card:hover .library-cover-image { transform: scale(1.045); filter: brightness(.9) saturate(1); }
 .app-shell .library-card-body { background: transparent; }
 .app-shell .library-card.compact { border-radius: var(--console-card-radius, 12px); }
-.app-shell .no-hover-effects .library-card,
-.app-shell .no-hover-effects .ps5-app-tile { transform: none !important; }
-.app-shell .no-hover-effects .library-card:hover { box-shadow: none; }
+.app-shell.no-hover-effects .library-card,
+.app-shell.no-hover-effects .ps5-app-tile { transform: none !important; }
+.app-shell.no-hover-effects .library-card:hover { box-shadow: none; }
 .app-shell .no-background-effects::after { display: none; }
 .app-shell .ps5-home-screen { isolation: isolate; }
 .app-shell .ps5-wallpaper { transition: filter .8s ease, opacity .8s ease; }
@@ -2603,4 +2603,23 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .ps5-app-art::after { animation: none !important; }
+}
+
+
+/* Profile-level reduced-motion and expanded launch compatibility rows. */
+.app-shell.console-reduced-motion *,
+.app-shell.console-reduced-motion *::before,
+.app-shell.console-reduced-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+.app-shell.console-reduced-motion .ps5-app-tile,
+.app-shell.console-reduced-motion .library-card {
+  transform: none !important;
+}
+.launch-centre-facts { grid-template-columns: repeat(5,minmax(0,1fr)); }
+@media (max-width: 760px) {
+  .launch-centre-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
