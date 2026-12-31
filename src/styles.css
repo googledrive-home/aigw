@@ -2564,3 +2564,43 @@ button:disabled { opacity: .42; cursor: not-allowed; }
   .ps5-card-preview-video, .console-theme-choice { animation: none !important; transition: none !important; transform: none !important; }
   .ps5-card-preview-video { opacity: 1; }
 }
+
+
+/* Final theme controls and reduced-motion refinements. */
+.app-shell.no-background-effects {
+  background: var(--console-bg, #080b13) !important;
+}
+.app-shell.no-background-effects .ps5-wallpaper-colour,
+.app-shell.no-background-effects::after { display: none; }
+.app-shell.console-transition-instant *,
+.app-shell.console-transition-instant *::before,
+.app-shell.console-transition-instant *::after {
+  transition-duration: .01ms !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+}
+.app-shell.console-transition-smooth .ps5-app-tile,
+.app-shell.console-transition-smooth .library-card {
+  transition-timing-function: ease-out;
+}
+.app-shell.console-transition-cinematic .ps5-app-tile,
+.app-shell.console-transition-cinematic .library-card {
+  transition-timing-function: cubic-bezier(.18,.82,.18,1);
+}
+.app-shell .library-card {
+  transition-duration: calc(.24s * max(var(--console-animation, 1), .01));
+}
+.app-shell .ps5-app-art::after {
+  animation: card-art-reflection 6.5s ease-in-out infinite;
+}
+@keyframes card-art-reflection {
+  0%, 100% { opacity: .68; }
+  48% { opacity: .95; }
+}
+.game-world { inset: 0; }
+@media (max-width: 760px) {
+  .game-world { inset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .ps5-app-art::after { animation: none !important; }
+}
