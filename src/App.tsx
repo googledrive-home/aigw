@@ -341,6 +341,7 @@ function App() {
     setPendingProfileId(null);
     setStage("console");
     setView("home");
+    setThemeDraft({});
     setProfileMenu(false);
     pushNotice("Welcome back.", "success");
   };
@@ -483,6 +484,9 @@ function App() {
           setQuickMenu(false);
         } else if (launcherGameId) {
           setQuickMenu(true);
+        } else if (launchCentreGameId) {
+          setLaunchCentreGameId(null);
+          setDetailGameId(launchCentreGameId);
         } else if (detailGameId) {
           setDetailGameId(null);
         } else if (profileMenu) {
@@ -514,7 +518,7 @@ function App() {
         }
         return;
       }
-      if (stage !== "console" || launcherGameId || detailGameId) return;
+      if (stage !== "console" || launcherGameId || launchCentreGameId || detailGameId) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         if (view === "home") selectNextHomeGame(-1);
@@ -542,7 +546,7 @@ function App() {
       const pads = navigator.getGamepads();
       const pad = Array.from(pads).find((item) => item !== null);
       setControllerConnected(Boolean(pad));
-      if (!pad || stage !== "console" || launcherGameId || dialogMode) return;
+      if (!pad || stage !== "console" || launcherGameId || launchCentreGameId || dialogMode) return;
       const axisX = pad.axes[0] ?? 0;
       const axisY = pad.axes[1] ?? 0;
       const pressed: Record<string, boolean> = {
@@ -566,7 +570,8 @@ function App() {
         }
       } else if (pressed.back && !previous.back) {
         playUiSound("back");
-        if (detailGameId) setDetailGameId(null);
+        if (launchCentreGameId) { setLaunchCentreGameId(null); setDetailGameId(launchCentreGameId); }
+        else if (detailGameId) setDetailGameId(null);
         else if (view !== "home") setView("home");
       } else if (pressed.left && !previous.left && view === "home") selectNextHomeGame(-1);
       else if (pressed.right && !previous.right && view === "home") selectNextHomeGame(1);
@@ -576,7 +581,7 @@ function App() {
       previousPad.current = pressed;
     }, 150);
     return () => window.clearInterval(timer);
-  }, [stage, launcherGameId, dialogMode, quickMenu, detailGameId, view, selectedGameId, settings.interfaceSound]);
+  }, [stage, launcherGameId, launchCentreGameId, dialogMode, quickMenu, detailGameId, view, selectedGameId, settings.interfaceSound]);
 
   const filteredGames = useMemo(() => {
     let result = games.filter((game) => {
@@ -615,6 +620,7 @@ function App() {
 
   const resetProfileSettings = () => {
     updateActive((p) => ({ ...p, settings: { ...DEFAULT_SETTINGS } }));
+    setThemeDraft({});
     pushNotice("Settings reset for this profile.", "success");
   };
 
@@ -768,7 +774,7 @@ function App() {
 
   return (
     <div
-      className={"app-shell " + (consoleSettings.theme === "light" ? "theme-light" : "theme-dark") + " console-theme-" + consoleSettings.consoleTheme + (view === "home" ? " home-shell" : "") + (!consoleSettings.hoverEffects ? " no-hover-effects" : "") + (!consoleSettings.backgroundEffects ? " no-background-effects" : "")}
+      className={"app-shell " + (consoleSettings.theme === "light" ? "theme-light" : "theme-dark") + " console-theme-" + consoleSettings.consoleTheme + " console-transition-" + consoleSettings.transitionStyle + (view === "home" ? " home-shell" : "") + (!consoleSettings.hoverEffects ? " no-hover-effects" : "") + (!consoleSettings.backgroundEffects ? " no-background-effects" : "")}
       style={{
         "--accent": consoleSettings.accent,
         "--ui-scale": String(consoleSettings.uiScale),
@@ -898,7 +904,7 @@ function App() {
           favorite={isFavorite(launchCentreGame.id)}
           phase={launchCentrePhase}
           launchAnimations={consoleSettings.launchAnimations}
-          onBack={() => { setLaunchCentreGameId(null); setLaunchCentrePhase("ready"); }}
+          onBack={() => { setLaunchCentreGameId(null); setLaunchCentrePhase("ready"); setDetailGameId(launchCentreGame.id); }}
           onLaunch={() => beginGameLaunch(launchCentreGame)}
           onFavorite={() => toggleFavorite(launchCentreGame.id)}
           onInformation={() => { setLaunchCentreGameId(null); setDetailGameId(launchCentreGame.id); }}
@@ -1236,7 +1242,7 @@ function GameDetails({ game, favorite, launches, onClose, onLaunch, onFavorite, 
             <div className="passport-status-grid">
               <div><span>Browser support</span><strong>{game.browserCompatibility ?? (/modern browser/i.test(requirementText) ? "Modern browser specified" : "Not specified")}</strong></div>
               <div><span>WebGL support</span><strong>{game.webglSupport ?? statusFromRequirements(/WebGL/i)}</strong></div>
-              <div><span>Desktop support</span><strong>{game.desktopSupport ?? statusFromRequirements(/desktop|keyboard/i)}</strong></div>
+              <div><span>Desktop support</span><strong>{game.desktopSupport ?? statusFromRequirements(/desktop/i)}</strong></div>
               <div><span>Mobile support</span><strong>{game.mobileSupport ?? statusFromRequirements(/mobile|phone|touch/i)}</strong></div>
               <div><span>Embedded launch</span><strong>{game.launchMethod === "external" ? "Not configured" : "Configured"}</strong></div>
               <div><span>External-tab launch</span><strong>{game.launchMethod === "external" ? "Configured" : "Source-site fallback available"}</strong></div>
