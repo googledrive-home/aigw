@@ -538,7 +538,7 @@ function App() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [stage, view, launcherGameId, detailGameId, quickMenu, dialogMode, profileMenu, selectedGameId, settings.interfaceSound]);
+  }, [stage, view, launcherGameId, launchCentreGameId, detailGameId, quickMenu, dialogMode, profileMenu, selectedGameId, settings.interfaceSound]);
 
   useEffect(() => {
     if (!("getGamepads" in navigator)) return;
