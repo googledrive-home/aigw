@@ -144,7 +144,6 @@ function App() {
   const [store, setStore] = useState<Store>(() => readStore());
   const activeProfile = store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0] ?? makeGuest();
   const settings = activeProfile.settings ?? DEFAULT_SETTINGS;
-  const consoleSettings: Settings = { ...DEFAULT_SETTINGS, ...settings, ...themeDraft };
 
   const playUiSound = (kind: "move" | "select" | "back" = "select") => {
     playConsoleSound(kind, settings.interfaceSound);
@@ -173,6 +172,7 @@ function App() {
   const [launcherGameId, setLauncherGameId] = useState<string | null>(null);
   const [launchPhase, setLaunchPhase] = useState<"loading" | "playing">("loading");
   const [themeDraft, setThemeDraft] = useState<Partial<Settings>>({});
+  const consoleSettings: Settings = { ...DEFAULT_SETTINGS, ...settings, ...themeDraft };
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [frameTimedOut, setFrameTimedOut] = useState(false);
   const [frameKey, setFrameKey] = useState(0);
