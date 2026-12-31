@@ -2296,7 +2296,11 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 .app-shell.no-hover-effects .library-card,
 .app-shell.no-hover-effects .ps5-app-tile { transform: none !important; }
 .app-shell.no-hover-effects .library-card:hover { box-shadow: none; }
-.app-shell .no-background-effects::after { display: none; }
+.app-shell.no-background-effects {
+  background: var(--console-bg, #080b13) !important;
+}
+.app-shell.no-background-effects .ps5-wallpaper-colour,
+.app-shell.no-background-effects::after { display: none; }
 .app-shell .ps5-home-screen { isolation: isolate; }
 .app-shell .ps5-wallpaper { transition: filter .8s ease, opacity .8s ease; }
 .app-shell .ps5-wallpaper-shade {
